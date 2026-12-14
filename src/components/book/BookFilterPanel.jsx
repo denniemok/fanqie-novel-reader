@@ -195,6 +195,7 @@ function FilterRow({ label, options, value, onChange, optionCounts }) {
       <Label>{label}：</Label>
       <Options>
         {options.map((option) => {
+          // The "all" option has value '' and is keyed as '' in the counts map.
           const count = optionCounts?.[option.value || ''];
           return (
             <Chip
@@ -217,6 +218,8 @@ function getActiveFilterLabels(filters, categoryOptions, conversionMode) {
   const labels = [];
 
   if (filters.category) {
+    // Filters are persisted but categories come from the current items (usePersistedBookFilters),
+    // so the selected category can be missing from the options; still show it, converted.
     const category = categoryOptions.find((option) => option.value === filters.category);
     labels.push(category?.label || maybeConvert(filters.category, conversionMode));
   }
@@ -232,6 +235,14 @@ function getActiveFilterLabels(filters, categoryOptions, conversionMode) {
   return labels;
 }
 
+/**
+ * Collapsible category / status / word-count filter for the bookshelf and discover
+ * toolbars. Controlled: filters and expanded state live in the parent; matching
+ * rules live in utils/book/bookFilters.js.
+ * `filterItems` + `getFilterMeta(item)`: optional; when both are given, each chip shows
+ * how many items would match if it were picked (other active filters still apply).
+ * `actions`: the caller's sort/view controls, rendered on the same row as the toggle.
+ */
 function BookFilterPanel({
   categories = [],
   filters = EMPTY_BOOK_FILTERS,
@@ -244,13 +255,16 @@ function BookFilterPanel({
   filteredCount,
   actions,
 }) {
-  const categoryOptions = [
-    { value: '', label: '全部' },
-    ...categories.map((category) => ({
-      value: category,
-      label: maybeConvert(category, conversionMode),
-    })),
-  ];
+  const categoryOptions = useMemo(
+    () => [
+      { value: '', label: '全部' },
+      ...categories.map((category) => ({
+        value: category,
+        label: maybeConvert(category, conversionMode),
+      })),
+    ],
+    [categories, conversionMode]
+  );
 
   const setFilter = (key, value) => {
     onFiltersChange({ ...filters, [key]: value });
@@ -261,6 +275,7 @@ function BookFilterPanel({
     [filters, categoryOptions, conversionMode]
   );
 
+  // Per-option counts: one pass over filterItems per option, so memoised per filter group.
   const categoryCounts = useMemo(() => {
     if (!filterItems || !getFilterMeta) return null;
     return computeBookFilterOptionCounts(

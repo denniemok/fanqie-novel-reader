@@ -5,6 +5,8 @@ import { extractBookListSortMeta } from '../../utils/book/bookListSort';
 export function useBookshelfSortMeta(bookIds, sortBy) {
   const [metaMap, setMetaMap] = useState({});
 
+  const bookIdsKey = bookIds.join(',');
+
   useEffect(() => {
     if (sortBy === 'manual' || !bookIds.length) {
       setMetaMap({});
@@ -28,7 +30,9 @@ export function useBookshelfSortMeta(bookIds, sortBy) {
     return () => {
       cancelled = true;
     };
-  }, [bookIds.join(','), sortBy]);
+    // Keyed by the joined ids so a new array with the same books doesn't refetch every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bookIdsKey, sortBy]);
 
   return metaMap;
 }

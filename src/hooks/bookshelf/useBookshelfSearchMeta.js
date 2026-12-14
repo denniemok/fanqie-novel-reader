@@ -53,6 +53,8 @@ export function bookMatchesBookshelfSearch(meta, bookId, query, conversionMode =
 export function useBookshelfSearchMeta(bookIds, refreshKey = '') {
   const [metaMap, setMetaMap] = useState({});
 
+  const bookIdsKey = bookIds.join(',');
+
   useEffect(() => {
     if (!bookIds.length) {
       setMetaMap({});
@@ -76,7 +78,9 @@ export function useBookshelfSearchMeta(bookIds, refreshKey = '') {
     return () => {
       cancelled = true;
     };
-  }, [bookIds.join(','), refreshKey]);
+    // Keyed by the joined ids so a new array with the same books doesn't refetch every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bookIdsKey, refreshKey]);
 
   return metaMap;
 }

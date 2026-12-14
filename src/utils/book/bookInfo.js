@@ -43,7 +43,7 @@ export function resolveBookDisplay(bookInfo, variant = 'new', bookId = null) {
   };
 }
 
-function normalizeBookMetaFields(bookInfo, bookId) {
+function normalizeBookMetaFields(bookInfo) {
   return {
     book_name: bookInfo.book_name || null,
     original_book_name: bookInfo.original_book_name || null,
@@ -66,8 +66,7 @@ function normalizeBookMetaFields(bookInfo, bookId) {
 export function normalizeDiscoverBookInfo(book) {
   if (!book) return null;
   const raw = book.book_info || book;
-  const bookId = raw.book_id || book.book_id || null;
-  return normalizeBookMetaFields(raw, bookId);
+  return normalizeBookMetaFields(raw);
 }
 
 /** Book payload for ``BookInfo`` from a flat discover-list item. */
@@ -83,10 +82,9 @@ export function normalizeDiscoverBookPayload(book) {
 /**
  * Normalizes raw book info from API or cache into a consistent shape with fallbacks.
  * @param {Object} raw - Raw merged book info (from fetchBookDetailAndDirectory or fetchBookDetail)
- * @param {string} bookId - Book ID for fallbacks
  * @returns {Object} Normalized book info
  */
-export function normalizeBookInfo(raw, bookId) {
+export function normalizeBookInfo(raw) {
   if (!raw) return null;
 
   const book_info = raw.book_info || {};
@@ -94,7 +92,7 @@ export function normalizeBookInfo(raw, bookId) {
 
   const normalizedBookInfo = {
     ...book_info,
-    ...normalizeBookMetaFields(book_info, bookId),
+    ...normalizeBookMetaFields(book_info),
   };
 
   const n = item_data_list.length || normalizedBookInfo.content_chapter_number;
@@ -107,6 +105,6 @@ export function normalizeBookInfo(raw, bookId) {
 }
 
 /** Normalize detail-only payloads (e.g. comments page) without a directory. */
-export function normalizeDetailOnly(detail, bookId) {
-  return normalizeBookInfo({ book_info: detail, item_data_list: [] }, bookId);
+export function normalizeDetailOnly(detail) {
+  return normalizeBookInfo({ book_info: detail, item_data_list: [] });
 }

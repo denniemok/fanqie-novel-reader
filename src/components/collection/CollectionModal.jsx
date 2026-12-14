@@ -122,6 +122,13 @@ const MultiActionBtn = styled.button`
   }
 `;
 
+/**
+ * "Add to collection" picker for one or more books. Writes go through the caller's
+ * onToggleBooks / onToggleAll (see useCollectionModalActions).
+ * Single book: each row is a checkbox. Several books: membership can be mixed, so
+ * each row gets explicit add / remove buttons instead of a check state.
+ * `showAllOption` adds a "全部" row for the reading history (used by Discover).
+ */
 function CollectionModal({
   bookIds,
   collections,
@@ -137,15 +144,21 @@ function CollectionModal({
   const ids = (Array.isArray(bookIds) ? bookIds : [bookIds]).map(String);
   const isMulti = ids.length > 1;
   const title = isMulti ? `加入收藏夾（${ids.length} 本）` : '加入收藏夾';
+  // Last add/remove pressed per collection id ('__all__' for the 全部 row), only to
+  // highlight that button; it is feedback, not the books' actual membership.
   const [multiAction, setMultiAction] = useState({});
+  // A book in any collection must stay in the reading history (全部), so the 全部
+  // row cannot be unticked while any selected book is in a collection.
   const allLocked = showAllOption && ids.some((id) =>
     collections.some((col) => col.bookIds.includes(id))
   );
   const allChecked = allLocked || allBookIds.includes(ids[0]);
 
+  // Reset pending multi-book actions when the selected books change (by value, not array identity).
+  const idsKey = ids.join(',');
   useEffect(() => {
     setMultiAction({});
-  }, [ids.join(',')]);
+  }, [idsKey]);
 
   const handleSingleCollectionClick = async (col) => {
     const currentlyIn = col.bookIds.includes(ids[0]);

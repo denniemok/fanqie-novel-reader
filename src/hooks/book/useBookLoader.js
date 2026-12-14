@@ -13,9 +13,9 @@ function handleBookError(err, setError) {
   );
 }
 
-function applyDirectoryLoadResult({ merged, partialLoadMessage }, bookId, setBookInfo, setError, notifyWarning) {
+function applyDirectoryLoadResult({ merged, partialLoadMessage }, setBookInfo, setError, notifyWarning) {
   setError(null);
-  setBookInfo(normalizeBookInfo(merged, bookId));
+  setBookInfo(normalizeBookInfo(merged));
   if (partialLoadMessage) notifyWarning(partialLoadMessage);
 }
 
@@ -36,7 +36,7 @@ export function useBookLoader(bookId, { detailOnly = false, bookDataVersion = 0 
     // by the effect below before this callback is invoked.
 
     fetchBookDetailAndDirectory(bookId, { forceRefresh, signal })
-      .then((result) => applyDirectoryLoadResult(result, bookId, setBookInfo, setError, notifyWarning))
+      .then((result) => applyDirectoryLoadResult(result, setBookInfo, setError, notifyWarning))
       .catch((err) => {
         if (err.name === 'AbortError') return;
         console.error('獲取書籍資訊失敗：', err);
@@ -67,7 +67,7 @@ export function useBookLoader(bookId, { detailOnly = false, bookDataVersion = 0 
     setError(null);
     fetchBookDetailAndDirectory(bookId, { forceRefresh: true, signal: controller.signal })
       .then((result) => {
-        applyDirectoryLoadResult(result, bookId, setBookInfo, setError, notifyWarning);
+        applyDirectoryLoadResult(result, setBookInfo, setError, notifyWarning);
         if (refetchAbortRef.current === controller) refetchAbortRef.current = null;
         setIsRefreshing(false);
       })
@@ -94,7 +94,7 @@ export function useBookLoader(bookId, { detailOnly = false, bookDataVersion = 0 
     const controller = new AbortController();
     fetchBookDetail(bookId, { signal: controller.signal })
       .then((detail) => {
-        setBookInfo(normalizeDetailOnly(detail, bookId));
+        setBookInfo(normalizeDetailOnly(detail));
         setIsLoading(false);
       })
       .catch((err) => {
@@ -109,7 +109,7 @@ export function useBookLoader(bookId, { detailOnly = false, bookDataVersion = 0 
 
     const controller = new AbortController();
     fetchBookDetail(bookId, { signal: controller.signal })
-      .then((detail) => setBookInfo(normalizeDetailOnly(detail, bookId)))
+      .then((detail) => setBookInfo(normalizeDetailOnly(detail)))
       .catch((err) => {
         if (err.name !== 'AbortError') handleBookError(err, setError);
       });
