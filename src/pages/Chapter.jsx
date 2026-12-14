@@ -22,6 +22,8 @@ const ChapterFrame = styled.div`
   flex-direction: column;
 `;
 
+// The reader scrolls inside this pane, not the window, so the top and bottom bars
+// stay put; scroll resets and the title observer below target this element.
 const ReaderPane = styled.div`
   flex: 1;
   min-width: 0;
@@ -32,6 +34,11 @@ const ReaderPane = styled.div`
   -webkit-overflow-scrolling: touch;
 `;
 
+/**
+ * Reader page (/chapter?itemId=&bookId=): top bar, settings panel, chapter text and
+ * prev/next bar. Content comes from useChapterLoader; reader settings from useTextSettings.
+ * bookId is optional and is used for catalog links and redirects.
+ */
 function Chapter() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -60,6 +67,7 @@ function Chapter() {
   const chapterFrameRef = useRef(null);
   const chapterHeadingRef = useRef(null);
   const [chapterTitleInBar, setChapterTitleInBar] = useState(true);
+  // Measures the first and last children of ChapterFrame (top and bottom bars), so keep them in that order.
   useChapterChromeHeights(chapterFrameRef, !!chapterData);
 
   // Show the chapter title in the top bar only once the in-page heading has scrolled
@@ -84,6 +92,7 @@ function Chapter() {
     loadChapter(true);
   }, [loadChapter]);
 
+  // Before paint, so the next chapter never flashes at the previous scroll position.
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
     readerPaneRef.current?.scrollTo(0, 0);
@@ -101,6 +110,8 @@ function Chapter() {
     return <Error message={error} href={bookId ? buildCatalogUrl(bookId) : '/'} />;
   }
 
+  // A refresh keeps the current text on screen; the spinner only shows when there is no chapter yet
+  // (first load, or a chapter switch, which clears chapterData in useChapterLoader).
   const isInitialLoad = loading && !chapterData;
 
   return (

@@ -4,8 +4,17 @@ import { MAX_CONCURRENT_DOWNLOADS, BATCH_COOLDOWN_MS, RETRY_DELAY_MS } from '../
 import { getUncachedItemIds } from '../utils/storage';
 import { useToast } from './ToastContext';
 
+/**
+ * App-wide chapter download queue (fetchItem caches each chapter as a side effect).
+ * Two modes share the queue: single chapters added via addToQueue, and one
+ * "download all" batch per app that is fed in chunks from an effect below.
+ * Batch progress is never tracked in state; it is re-derived from the chapter cache.
+ */
 const DownloadManagerContext = createContext(null);
 
+// downloadAllStatus: null (no batch) | 'active' | 'stopped' | 'completed'.
+// completedDownloads holds every item that finished, including failures; consumers
+// use it only as a change signal to re-check the chapter cache.
 function reducer(state, action) {
   switch (action.type) {
     case 'START':
@@ -97,6 +106,8 @@ export function DownloadManagerProvider({ children }) {
 
       const runFetch = () => fetchItem(itemId, { forceRefresh, signal });
 
+      // One retry after RETRY_DELAY_MS, then give up and toast the error.
+      // Aborts skip the retry and are not reported, since they come from stopDownloadAll.
       runFetch()
         .then(() => {})
         .catch((err) => {
@@ -112,6 +123,7 @@ export function DownloadManagerProvider({ children }) {
           notifyError(err, '章節下載失敗，請稍後再試。');
         })
         .finally(() => {
+          // Free the slot and pull the next queued task, whether the fetch succeeded or not.
           abortControllersRef.current.delete(itemId);
           activeCountRef.current -= 1;
           downloadingRef.current.delete(itemId);
@@ -127,6 +139,7 @@ export function DownloadManagerProvider({ children }) {
     if (downloadingRef.current.has(itemId)) return;
     const queue = queueRef.current;
     const existing = queue.find((t) => t.itemId === itemId);
+    // Already queued: keep one entry, but let a later forceRefresh request win.
     if (existing) {
       existing.forceRefresh = existing.forceRefresh || forceRefresh;
       return;
@@ -144,10 +157,13 @@ export function DownloadManagerProvider({ children }) {
   const startDownloadAll = useCallback((bookId, itemIds) => {
     if (!bookId || !itemIds || itemIds.length === 0) return;
     dispatch({ type: 'START_DOWNLOAD_ALL', bookId, itemIds });
+    // Seed only the first chunk; the batch effect queues the rest after each cooldown.
     const batch = itemIds.slice(0, MAX_CONCURRENT_DOWNLOADS);
     batch.forEach((itemId) => addToQueue(itemId, false));
   }, [addToQueue]);
 
+  // Aborts every in-flight fetch and empties the queue, so manually queued single
+  // chapters are cancelled too, not just the batch.
   const stopDownloadAll = useCallback(() => {
     queueRef.current = [];
     setQueueLength(0);
@@ -185,6 +201,11 @@ export function DownloadManagerProvider({ children }) {
     });
   }, [state.downloadAllBookId, state.downloadAllItemIds, state.downloadAllStatus, addToQueue]);
 
+  // Batch driver: re-runs whenever `downloading` changes. Once no uncached chapter of
+  // the batch is in flight (the previous chunk has drained), wait BATCH_COOLDOWN_MS and
+  // queue the next MAX_CONCURRENT_DOWNLOADS chapters. The pause keeps a full-book
+  // download under the API rate limit (see DownloadGuide). When the cache reports
+  // nothing left, the batch is marked completed.
   useEffect(() => {
     let cancelled = false;
 

@@ -44,6 +44,23 @@ import { normalizeBookFilterState } from './book/bookFilters';
 import { directoryCache, chapterCache, detailCache, getStoreItem, setStoreItem } from './cache';
 import { normalizeReplaceRules } from './text/replaceRules';
 
+/*
+ * Persistence for user data and preferences.
+ * - localStorage: small UI/reader preferences, read synchronously during render.
+ * - IndexedDB (via utils/cache.js): reading history, collections, replace rules and
+ *   cached book data. These keys are what backups export/import (utils/dataMigration.js).
+ *
+ * Stored keys (in utils/constants.js) and stored value strings ('tw', 'list',
+ * sort ids, ...) are a compatibility contract: renaming one silently resets every
+ * user's saved choice to the default, and IndexedDB key renames also break old
+ * backup files. Getters validate what they read and fall back to a default, since
+ * values may be missing, hand-edited or left over from an older version.
+ */
+
+// ── localStorage primitives ──────────────────────────────────────────────────
+// Never throw: localStorage can be unavailable (SSR/no window, privacy mode,
+// quota exceeded). Reads return null and writes return false instead.
+
 export function safeGetItem(key) {
   if (typeof window === 'undefined') return null;
   try {
@@ -90,10 +107,14 @@ export function safeRemoveItem(key) {
   }
 }
 
+/** Accepts one id or an array; returns unique, non-empty string ids. */
 function normalizeBookIds(bookIds) {
   return [...new Set((Array.isArray(bookIds) ? bookIds : [bookIds]).map(String).filter(Boolean))];
 }
 
+// Typed read/write helpers. Choice writes reject (return false) values outside
+// the allowed list and int writes clamp to the range, so an invalid value never
+// reaches storage; reads apply the same checks to whatever is already stored.
 function readStoredChoice(key, allowed, fallback) {
   const raw = safeGetItem(key);
   return allowed.includes(raw) ? raw : fallback;
@@ -157,6 +178,11 @@ function reorderItems(list, fromIndex, toIndex) {
   return next;
 }
 
+// ── Reading history (bookshelf 「全部」) ─────────────────────────────────────────
+// One IndexedDB document: an array of { bookId, itemId | null, lastReadAt },
+// in user-controlled order (new books are prepended).
+
+/** Remove books everywhere: cached detail/directory/chapters, history and collections. */
 export async function deleteBooksData(bookIds) {
   const bids = normalizeBookIds(bookIds);
   if (!bids.length) return;
@@ -205,6 +231,12 @@ export async function getLastReadChapter(bookId) {
   return entry ? entry.itemId : null;
 }
 
+/**
+ * Record the chapter last read for a book. With a null/empty `itemId` it only
+ * ensures the book is in history (used when a directory is opened) and never
+ * clears an existing entry's chapter. Updating does not move the entry, since
+ * order is user-controlled.
+ */
 export async function setLastReadChapter(bookId, itemId) {
   if (!bookId) return false;
   return serialiseBookshelfWrite(async () => {
@@ -272,6 +304,8 @@ export async function reorderReadingHistory(fromIndex, toIndex) {
     return saveReadingHistory(next);
   });
 }
+
+// ── Reader and UI font preferences ───────────────────────────────────────────
 
 const FONT_FAMILY_VALUES = CHINESE_FONTS.map((font) => font.value);
 // Legacy 'brand' values are no longer listed, so they fall back to the 思源宋體 default.
@@ -354,6 +388,8 @@ export function setReaderCustomColors({ bg, text }) {
   return ok;
 }
 
+// ── Display, conversion and catalog preferences ──────────────────────────────
+
 const CONVERSION_MODES = ['original', 'tw', 'hk'];
 const BOOK_DISPLAY_VARIANTS = ['new', 'old'];
 const CATALOG_SORT_DIRECTIONS = ['ascending', 'descending'];
@@ -403,6 +439,8 @@ export function setBookshelfQuickAction(enabled) {
   return writeStoredBool(BOOKSHELF_QUICK_ACTION_KEY, enabled);
 }
 
+// ── Chapter cache helpers ────────────────────────────────────────────────────
+
 export async function isChapterCached(itemId) {
   if (!itemId) return false;
   const raw = await chapterCache.get(itemId);
@@ -438,6 +476,8 @@ export async function saveReplaceRules(rules) {
 }
 
 // ── Collections ──────────────────────────────────────────────────────────────
+// One IndexedDB document: an array of { id: 'col_<timestamp>', name, bookIds },
+// in user-controlled order. Mutations go through serialiseBookshelfWrite.
 
 export async function getCollections() {
   const fromIdb = await getStoreItem(COLLECTIONS_KEY);
@@ -532,6 +572,7 @@ export async function reorderCollectionBooks(collectionId, fromIndex, toIndex) {
 }
 
 // ── Bookshelf view mode ───────────────────────────────────────────────────────
+// (Also covers discover view mode and the sort, tab and filter state below.)
 
 const VIEW_MODES = ['list', 'grid'];
 
@@ -600,6 +641,7 @@ export function setDiscoverSortDirection(direction) {
   return writeStoredChoice(DISCOVER_SORT_DIRECTION_KEY, direction, SORT_DIRECTIONS);
 }
 
+/** 'all' or a collection id; the id is not checked against existing collections here. */
 export function getBookshelfActiveTab() {
   const raw = safeGetItem(BOOKSHELF_ACTIVE_TAB_KEY);
   if (!raw || raw === 'all') return 'all';
@@ -614,6 +656,8 @@ export function setBookshelfActiveTab(tabId) {
   return false;
 }
 
+// Discover tab is stored as JSON { primary, secondary }. Only rank and recommend
+// have sub-tabs; an unknown sub-tab falls back to that tab's default.
 const DISCOVER_PRIMARY_TABS = new Set(['search', 'rank', 'recommend', 'others']);
 const DISCOVER_DEFAULT_SECONDARY = {
   rank: 'recommend',
@@ -654,6 +698,7 @@ function getBookFilterState(key) {
   return normalizeBookFilterState(safeGetJSON(key));
 }
 
+/** Partial update: omitted `filters` / `expanded` keep their stored values. */
 function setBookFilterState(key, { filters, expanded }) {
   const current = getBookFilterState(key);
   const next = normalizeBookFilterState({
@@ -678,6 +723,9 @@ export function getDiscoverFilterState() {
 export function setDiscoverFilterState(state) {
   return setBookFilterState(DISCOVER_FILTERS_KEY, state);
 }
+
+// ── Theme ────────────────────────────────────────────────────────────────────
+// 'system' is represented by the key being absent, not by a stored value.
 
 const THEME_VALUES = ['light', 'dark'];
 

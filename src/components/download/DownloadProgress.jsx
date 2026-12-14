@@ -157,6 +157,10 @@ const ActionRow = styled.div`
   flex-wrap: wrap;
 `;
 
+/**
+ * Status card on the Download page. Shows the "download all" batch from
+ * DownloadManager when one exists, otherwise the manual single-chapter queue.
+ */
 function DownloadProgress({ conversionMode = 'tw' }) {
   const navigate = useNavigate();
   const { showToast } = useToast();
@@ -196,6 +200,9 @@ function DownloadProgress({ conversionMode = 'tw' }) {
     };
   }, [downloadAllBookId, displayVariant]);
 
+  // "Done" means cached, so count it from the chapter cache rather than trusting
+  // completedDownloads (which also includes failed items). Re-check whenever a
+  // download starts or ends.
   useEffect(() => {
     if (!downloadAllBookId || downloadAllItemIds.length === 0) {
       setProgress({ done: 0, total: 0, active: 0 });
@@ -215,12 +222,14 @@ function DownloadProgress({ conversionMode = 'tw' }) {
   }, [downloadAllBookId, downloadAllItemIds, downloading, completedDownloads]);
 
   const activeCount = downloading.size;
+  // True for any batch record (active, stopped or completed) until the user dismisses it.
   const isBatchActive = Boolean(downloadAllBookId);
   const isBatchComplete = downloadAllStatus === 'completed';
   const isBatchStopped = downloadAllStatus === 'stopped';
   const isBatchInProgress = downloadAllStatus === 'active';
   const isAnyActive = activeCount > 0 || queueLength > 0 || isBatchActive;
   const percent = progress.total > 0 ? Math.round((progress.done / progress.total) * 100) : 0;
+  // The cache count is async and can lag the COMPLETE dispatch, so pin the finished view to 100%.
   const displayPercent = isBatchComplete ? 100 : percent;
   const waitingCount = Math.max(0, progress.total - progress.done - progress.active);
 

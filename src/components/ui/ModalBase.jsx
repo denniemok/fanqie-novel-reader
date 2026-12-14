@@ -4,12 +4,21 @@ import styled, { css } from 'styled-components';
 import { X } from 'lucide-react';
 import { modalScrollbarStyles } from '../../utils/styled/scrollbars';
 
+/**
+ * Shared modal shell and building blocks (overlay, box, header, body, footer,
+ * inputs, buttons). Feature modals compose these via <Modal> + <ModalTitleBar>.
+ * There is no Escape handling, focus trap or body scroll lock here; closing is by
+ * overlay click or the title-bar button.
+ */
+
 export const ModalOverlay = styled.div`
   position: fixed;
   inset: 0;
   background: var(--overlay-bg);
   z-index: 1200;
   display: flex;
+  /* 'safe' falls back to start alignment when the box is taller than the overlay,
+     so its top is never pushed off-screen out of scroll reach. */
   align-items: safe center;
   justify-content: center;
   overflow-y: auto;
@@ -23,6 +32,7 @@ export const ModalOverlay = styled.div`
       max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   }
 
+  /* Short viewports (e.g. phones in landscape): pin to the top and tighten padding. */
   @media (max-height: 500px) {
     align-items: flex-start;
     padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
@@ -38,6 +48,8 @@ export const ModalBox = styled.div`
   width: 100%;
   animation: fadeInUp 0.28s var(--ease-out) both;
   max-width: ${(p) => p.$maxWidth ?? '380px'};
+  /* Fit the viewport minus the overlay padding above; the header and footer stay
+     fixed while ModalBody scrolls. Keep these in sync with ModalOverlay padding. */
   max-height: calc(
     100dvh - max(24px, env(safe-area-inset-top)) - max(24px, env(safe-area-inset-bottom))
   );
@@ -112,6 +124,7 @@ const ModalCloseButton = styled.button`
   }
 `;
 
+/** Scrolls by default; pass `$scroll={false}` when a child (e.g. ModalScrollRegion) owns the scrolling. */
 export const ModalBody = styled.div`
   padding: 18px 20px;
   display: flex;
@@ -275,6 +288,10 @@ export const ModalSecondaryButton = styled.button`
   }
 `;
 
+/**
+ * Portals the modal to document.body. Clicking the overlay calls `onClose`;
+ * clicks inside the box are stopped so they do not reach the overlay.
+ */
 export function Modal({ onClose, children, maxWidth }) {
   return createPortal(
     <ModalOverlay onClick={onClose}>

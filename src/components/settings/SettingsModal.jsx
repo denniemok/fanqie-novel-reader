@@ -87,6 +87,11 @@ function renderThemeOption(opt) {
   );
 }
 
+/**
+ * Global settings modal: display options, UI font, API server, zh conversion and
+ * replace rules, theme. Each select reads/writes through its own context or hook,
+ * which handle persistence; this component only wires them to the controls.
+ */
 function SettingsModal({ onClose }) {
   const navigate = useNavigate();
   const [apiBase, handleApiChange] = useApiBase();
@@ -109,6 +114,8 @@ function SettingsModal({ onClose }) {
     status: statusByApi[opt.value],
   }));
 
+  // Swap in the replace-rules modal instead of stacking it, so only one modal is
+  // ever open; its "back" button returns here.
   if (replaceRulesOpen) {
     return <ReplaceRulesModal onClose={() => setReplaceRulesOpen(false)} />;
   }
@@ -150,6 +157,7 @@ function SettingsModal({ onClose }) {
             <span>介面字型</span>
           </SectionHeader>
           <SelectField>
+            {/* Hides system fonts not installed on this device (see utils/fontDetect.js). */}
             <SelectDropdown
               options={filterAvailableFonts(UI_FONT_MODE_OPTIONS)}
               value={uiFontMode}

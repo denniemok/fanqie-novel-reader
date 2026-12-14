@@ -193,6 +193,11 @@ const GridActionFooter = styled(CardActionFooter)`
   }
 `;
 
+/**
+ * Grid (cover) card for one bookshelf book. Loading, click and quick-action logic
+ * lives in useBookshelfBookCard, shared with BookshelfBookListCard; this file is layout.
+ * `sortBy` picks which meta badges overlay the cover (see getCoverMetaEntries).
+ */
 function BookshelfBookGridCard({
   bookId,
   onClick,
@@ -244,6 +249,8 @@ function BookshelfBookGridCard({
   });
   const { variant } = useBookDisplayVariant();
 
+  // useBookLoader returns the normalized wrapper: display fields sit under book_info,
+  // while chapter_count is on the wrapper itself.
   const bookInfoData = bookInfo?.book_info || bookInfo || {};
   const { book_name, thumb_url, fallback_thumb_url } = resolveBookDisplay(bookInfoData, variant, bookId);
   const {
@@ -290,6 +297,7 @@ function BookshelfBookGridCard({
     );
   }
 
+  // Load failed: the hook already toasts the error, so render nothing rather than a broken card.
   if (!bookInfo) {
     return null;
   }

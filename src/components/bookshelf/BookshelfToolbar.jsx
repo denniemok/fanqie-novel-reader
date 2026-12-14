@@ -34,6 +34,11 @@ import ListGridViewToggle from '../layout/ListGridViewToggle';
 import SortDirectionButton from '../layout/SortDirectionButton';
 import { ScrollableTabBar } from '../layout/ScrollableTabBar';
 
+/**
+ * Bookshelf tabs, search, mode toggles, filter panel and sort/view controls.
+ * Presentational: all state and handlers come from BookshelfContent.
+ * `filterItems` are the search-matched books, used for the filter chip counts.
+ */
 function BookshelfToolbar({
   activeTab,
   onActiveTabChange,
@@ -171,6 +176,8 @@ function BookshelfToolbar({
                 hasTrailing={sortBy !== 'manual' || canReorder}
                 {...TOOLBAR_SORT_DROPDOWN_PROPS}
               />
+              {/* Manual order has no direction, so it gets the reorder toggle instead;
+                  hidden while searching/filtering because drag indexes assume the full list. */}
               {sortBy !== 'manual' ? (
                 <SortDirectionButton
                   sortDirection={sortDirection}

@@ -122,11 +122,13 @@ const HiddenReplyHint = styled.p`
   color: var(--text-color-secondary);
 `;
 
+// Score may arrive as a string or a number; 0 is treated as "no rating" (暫無).
 function formatScore(score) {
   if (score === undefined || score === null || score === '') return null;
   return score === '0' || score === 0 ? '暫無' : score;
 }
 
+// digg_count is the like count; hide it when missing or zero.
 function formatDiggCount(count) {
   const n = Number(count);
   if (!Number.isFinite(n) || n <= 0) return null;
@@ -142,6 +144,7 @@ function Stat({ icon: Icon, value, label }) {
   );
 }
 
+// Renders one reply and, recursively, the replies nested under it by organizeReplies.
 function ReplyBlock({ reply, conversionMode }) {
   const user = reply.user_info?.user_name ?? '匿名';
   const text = reply.text ?? '';
@@ -182,6 +185,11 @@ function ReplyBlock({ reply, conversionMode }) {
   );
 }
 
+/**
+ * One top-level book comment with its score, stats and nested replies, rendered as an <li>
+ * inside CommentsContent's list. The API inlines only some replies (reply_list), so the
+ * rest are summarised by a "還有 N 則回覆未顯示" hint.
+ */
 function CommentThread({ comment, conversionMode }) {
   const user = comment.user_info?.user_name ?? '匿名';
   const score = comment.score ?? '';
@@ -189,8 +197,10 @@ function CommentThread({ comment, conversionMode }) {
   const convertedUser = maybeConvert(user, conversionMode);
   const convertedText = maybeConvert(text, conversionMode);
   const formattedScore = formatScore(score);
+  // reply_list is flat; organizeReplies nests it by reply_to_reply_id.
   const replyTree = organizeReplies(comment.reply_list);
   const hiddenReplyCount = getHiddenReplyCount(comment);
+  // reply_count is the full total, which can exceed the replies included in this response.
   const replyCount = comment.reply_count ?? replyTree.length;
   const diggCount = formatDiggCount(comment.digg_count);
   const postedAt = formatTimestamp(comment.create_timestamp);

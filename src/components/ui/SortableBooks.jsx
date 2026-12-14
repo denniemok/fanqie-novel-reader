@@ -47,6 +47,8 @@ const SortableItem = styled.div`
   }
 `;
 
+// List drop target: the first item (other than the dragged one) whose vertical
+// midpoint is below the pointer; past the end, the last item.
 function getTargetIndexList(clientY, itemRefs, skipIndex) {
   const refs = itemRefs.current;
   for (let i = 0; i < refs.length; i++) {
@@ -63,6 +65,8 @@ function getTargetIndexList(clientY, itemRefs, skipIndex) {
   return skipIndex ?? 0;
 }
 
+// Grid drop target: the item under the pointer, or failing that (pointer in a gap
+// or outside the grid) the item whose centre is nearest.
 function getTargetIndexGrid(clientX, clientY, itemRefs, skipIndex) {
   const refs = itemRefs.current;
   for (let i = 0; i < refs.length; i++) {
@@ -93,6 +97,14 @@ function getTargetIndexGrid(clientX, clientY, itemRefs, skipIndex) {
   return best;
 }
 
+/**
+ * Dependency-free pointer drag-to-reorder for a list or grid. Only the drag handle
+ * starts a drag; on drop it calls onReorder(fromIndex, toIndex) with indexes into
+ * `items` and leaves persisting the new order to the caller.
+ * renderItem(item, { dragHandleProps, isDragging, canClick, reorderMode }) renders
+ * each row; cards should check canClick() so the click fired at the end of a drag
+ * does not open the item.
+ */
 function SortableBooks({ items, getKey, onReorder, renderItem, layout = 'list' }) {
   const [draggingIndex, setDraggingIndex] = useState(null);
   const [overIndex, setOverIndex] = useState(null);
@@ -117,6 +129,8 @@ function SortableBooks({ items, getKey, onReorder, renderItem, layout = 'list' }
     document.body.style.overflow = '';
     document.body.style.touchAction = '';
 
+    // A real drag is followed by a click on whatever is under the pointer; ignore
+    // clicks for a short window so dropping a card does not also open it.
     if (hasMoved.current) {
       suppressClickUntil.current = Date.now() + 400;
     }
@@ -129,8 +143,11 @@ function SortableBooks({ items, getKey, onReorder, renderItem, layout = 'list' }
   useEffect(() => {
     if (draggingIndex == null) return undefined;
 
+    // Listen on window so the drag keeps tracking after the pointer leaves the handle.
+    // Events from other pointers (a second finger) are ignored.
     const onPointerMove = (e) => {
       if (activePointerId.current != null && e.pointerId !== activePointerId.current) return;
+      // Movement beyond 4px counts as a drag (for click suppression), not a tap.
       if (
         Math.abs(e.clientX - dragStartX.current) > 4
         || Math.abs(e.clientY - dragStartY.current) > 4
@@ -177,6 +194,8 @@ function SortableBooks({ items, getKey, onReorder, renderItem, layout = 'list' }
     activePointerId.current = e.pointerId;
     setDraggingIndex(index);
     setOverIndex(index);
+    // Lock page scroll during the drag so touch moves reorder instead of scrolling.
+    // endDrag and pointercancel restore both styles.
     document.body.style.overflow = 'hidden';
     document.body.style.touchAction = 'none';
   }, []);

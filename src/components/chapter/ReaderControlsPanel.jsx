@@ -20,6 +20,8 @@ import { loadAllWebFonts } from '../../utils/fontLoader';
 import { filterAvailableFonts } from '../../utils/fontDetect';
 import { thinScrollbarStyles } from '../../utils/styled/scrollbars';
 
+// Transparent full-screen layer: the text stays visible while settings change live,
+// and a tap anywhere outside the panel closes it.
 const Overlay = styled(ModalOverlay)`
   display: block;
   padding: 0;
@@ -27,6 +29,8 @@ const Overlay = styled(ModalOverlay)`
   background: transparent;
 `;
 
+// Fits between the chapter top and bottom bars using the heights published by
+// useChapterChromeHeights; the px fallbacks only apply before the first measurement.
 const Panel = styled.aside`
   position: fixed;
   right: max(12px, env(safe-area-inset-right));
@@ -104,6 +108,8 @@ const ColorSwatch = styled.span`
   }
 `;
 
+// The native color input is invisible and laid over the swatch, so clicks open the
+// browser's picker while the styled swatch is what the user sees.
 const ColorInput = styled.input`
   position: absolute;
   top: 0;
@@ -117,6 +123,12 @@ const ColorInput = styled.input`
   padding: 0;
 `;
 
+/**
+ * Reader settings popover (font size, font, indent, brightness, background, refresh),
+ * portaled to document.body and toggled from ChapterTopBar's settings button.
+ * Each control renders only when its change handler is passed. Values and handlers
+ * come from the useTextSettings hooks via the Chapter page.
+ */
 function ReaderControlsPanel({
   open,
   onClose,
@@ -223,6 +235,7 @@ function ReaderControlsPanel({
               value={readerBackground}
               onChange={onReaderBackgroundChange}
               menuPlacement="left"
+              // Each preset gets an edit action that seeds the custom colours from it.
               onEditOption={
                 onCustomizeFromPreset
                   ? (opt) =>

@@ -11,6 +11,7 @@ import { Section } from '../../utils/styled/sections';
 import { thinScrollbarStyles } from '../../utils/styled/scrollbars';
 import ApiOverallBadge from '../settings/ApiOverallBadge';
 
+// Keys must match `apis[].endpoints` in the backend /status response.
 const ENDPOINTS = [
   { key: 'detail', label: '詳情' },
   { key: 'directory', label: '目錄' },
@@ -126,6 +127,8 @@ const Table = styled.table`
     white-space: nowrap;
   }
 
+  /* On phones keep fixed column widths and let TableWrap scroll horizontally
+     instead of squeezing six columns into the viewport. */
   @media (max-width: 480px) {
     table-layout: fixed;
     width: 720px;
@@ -214,11 +217,17 @@ function formatCheckedAt(iso) {
   });
 }
 
+/**
+ * Body of the API status page: the backend's periodic health check of each API
+ * mirror, per endpoint. Data comes from the shared useApiStatusStore (also used
+ * for the status badges in SettingsModal); "重新整理" re-fetches /status.
+ */
 function StatusContent() {
   const { data, refreshing } = useApiStatusStore();
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   const apis = data?.apis ?? [];
+  // Falls back to 5 minutes until the response (or an older backend) provides it.
   const intervalMin = Math.round((data?.interval_seconds ?? 300) / 60);
 
   return (
@@ -289,6 +298,7 @@ function StatusContent() {
                     {ENDPOINTS.map((ep) => {
                       const result = api.endpoints?.[ep.key];
                       const ok = result?.ok;
+                      // Error text is shown as a hover tooltip on the failed status.
                       const errorDetail = !ok ? result?.error : null;
                       return (
                         <td key={ep.key}>

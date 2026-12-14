@@ -400,10 +400,19 @@ const ActionRow = styled.div`
   }
 `;
 
+/**
+ * Book header: cover, title, author, tags, abstract and meta tags, with text run
+ * through zh conversion. Used full-size on Catalog and Comments, and as
+ * `variant="compact"` inside the bookshelf and discover list cards.
+ * `variant`: undefined (full card), 'card' (smaller cover) or 'compact' (no frame, one-line clamps).
+ * `action`: optional buttons rendered as a full-width row under the info; ignored when compact.
+ */
 function BookInfo({ bookInfo, conversionMode = 'tw', variant, action, showChapterCount = true }) {
   const [showFullAbstract, setShowFullAbstract] = useState(false);
+  // The user's old/new title-and-cover preference (see resolveBookDisplay).
   const { variant: displayVariant } = useBookDisplayVariant();
-  
+
+  // Accepts either the full book payload ({ book_info, chapter_count, ... }) or a bare book_info object.
   const bookInfoData = bookInfo?.book_info || bookInfo || {};
   const { book_name, thumb_url, fallback_thumb_url } = resolveBookDisplay(bookInfoData, displayVariant);
   const { author, abstract, tags, score, category, sub_info, word_number, creation_status, last_publish_time } = bookInfoData;
@@ -421,11 +430,14 @@ function BookInfo({ bookInfo, conversionMode = 'tw', variant, action, showChapte
   
   const isCompact = variant === 'compact';
 
+  // Hooks above must run unconditionally, so the "nothing to show" bail-out comes after them.
   if (!book_name && !author) return null;
 
   const hasAction = !isCompact && Boolean(action);
   const variantClass = variant === 'card' ? 'variant-card' : variant === 'compact' ? 'variant-compact' : '';
   const wrapperClass = [variantClass, hasAction && 'has-action'].filter(Boolean).join(' ');
+  // Compact BookInfo sits inside a clickable list card; keep taps and swipes on the
+  // scrollable meta row from bubbling up and opening the book.
   const scrollCaptureProps = isCompact
     ? { onClick: (e) => e.stopPropagation(), onTouchStart: (e) => e.stopPropagation() }
     : {};
@@ -479,6 +491,7 @@ function BookInfo({ bookInfo, conversionMode = 'tw', variant, action, showChapte
           {convertedAbstract}
         </Abstract>
         <HorizontalScrollArea as={MetaRow} {...scrollCaptureProps}>
+          {/* Chapter count normally sits under the cover; fall back to a meta tag when there is no cover. */}
           {showChapterCount && !thumb_url && chapter_count ? (
             <MetaTag className="meta-chapters">共 {chapter_count} 章節</MetaTag>
           ) : null}

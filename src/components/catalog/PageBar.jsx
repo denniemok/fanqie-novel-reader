@@ -12,6 +12,7 @@ const Bar = styled.div`
   ${catalogInsetBarSurface}
   ${catalogDividerBottom}
 
+  /* The bottom bar (last in the panel) swaps its divider to the top edge. */
   &:last-child {
     border-bottom: none;
     ${catalogDividerTop}
@@ -93,7 +94,10 @@ function PageOptionLabel({ pageNumber, rangeStart, rangeEnd, showRange = false }
   return <PageLine>第 {pageNumber} 頁</PageLine>;
 }
 
+// Page picker: the closed trigger shows only "第 N 頁" to stay narrow; the menu also shows
+// each page's chapter range. Option values are display-page indexes as strings.
 function PageDropdown({ pageOptions, currentPage, onPageSelect, openUpward = false }) {
+  // Fall back to the first page if currentPage is out of range (e.g. while the list shrinks).
   const selected = pageOptions.find((opt) => opt.value === String(currentPage)) ?? pageOptions[0];
 
   return (
@@ -120,6 +124,12 @@ function PageDropdown({ pageOptions, currentPage, onPageSelect, openUpward = fal
   );
 }
 
+/**
+ * Catalog pagination bar: prev, manage toggle, page picker, sort toggle, next.
+ * Stateless; CatalogChapterList renders two (top and bottom) from the same props.
+ * `pageOptions` come from getPageOptions in utils/book/catalogPagination.js.
+ * The manage button is only rendered when `onManageModeToggle` is passed.
+ */
 function PageBar({
   currentPage,
   pageOptions,

@@ -102,6 +102,11 @@ const DeleteButton = styled.button`
   }
 `;
 
+/**
+ * Add / update / delete user find-and-replace rules (applied after zh conversion).
+ * Opened from SettingsModal in place of it. Rules are persisted via useReplaceRules
+ * (ConversionModeContext) and normalized by utils/text/replaceRules.js.
+ */
 function ReplaceRulesModal({ onClose }) {
   const { replaceRules, setReplaceRules } = useReplaceRules();
   const { notifyError } = useToast();
@@ -109,8 +114,10 @@ function ReplaceRulesModal({ onClose }) {
   const [to, setTo] = useState('');
 
   const trimmedFrom = from.trim();
+  // Submitting an existing `from` overwrites that rule, so it does not count toward the cap.
   const isUpdate = replaceRules.some((rule) => rule.from === trimmedFrom);
   const atLimit = replaceRules.length >= REPLACE_RULES_MAX && !isUpdate;
+  // Mirrors normalizeReplaceRules, which drops empty and no-op (from === to) rules.
   const canAdd = Boolean(trimmedFrom) && trimmedFrom !== to.trim() && !atLimit;
 
   const save = async (rules) => {
@@ -164,6 +171,7 @@ function ReplaceRulesModal({ onClose }) {
         {atLimit && <ModalText>已達 {REPLACE_RULES_MAX} 條上限，請先刪除部分規則。</ModalText>}
         {replaceRules.length > 0 ? (
           <RuleList aria-label="替換規則">
+            {/* Newest first: normalization moves added or updated rules to the end. */}
             {[...replaceRules].reverse().map((rule) => (
               <RuleRow key={rule.from}>
                 <RuleText>{rule.from}</RuleText>

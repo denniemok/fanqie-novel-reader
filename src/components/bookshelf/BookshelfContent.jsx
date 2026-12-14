@@ -51,6 +51,11 @@ import { Wrapper, ReorderHint } from './styles';
 
 // ── Main component ────────────────────────────────────────────────────────────
 
+/**
+ * Bookshelf page state owner: tabs ("全部" = reading history, plus one tab per
+ * collection), search / filter / sort, reorder and manage (multi-select) modes, and
+ * every storage mutation. Toolbar, list, action bar and modals are presentational.
+ */
 function BookshelfContent({ conversionMode = 'tw' }) {
   const navigate = useNavigate();
   const { notifyError, notifyInfo, notifySuccess, notifyWarning, showToast } = useToast();
@@ -58,6 +63,8 @@ function BookshelfContent({ conversionMode = 'tw' }) {
   const { variant } = useBookDisplayVariant();
 
   const [activeTab, setActiveTab] = useState(getBookshelfActiveTab);
+  // refreshKey: reloads data and, as the Wrapper key, remounts the whole subtree.
+  // renderTick: remounts only the book list after a drag reorder (see BookshelfBookList).
   const [refreshKey, setRefreshKey] = useState(0);
   const [renderTick, setRenderTick] = useState(0);
   const [readingHistory, setReadingHistory] = useState([]);
@@ -141,6 +148,7 @@ function BookshelfContent({ conversionMode = 'tw' }) {
     ? collections.find((c) => c.id === activeTab)
     : null;
 
+  // Collections store bare book IDs; wrap them so both tabs yield { bookId } items.
   const displayBooks = activeTab === ALL_TAB
     ? readingHistory
     : (activeCollection?.bookIds ?? []).map((bookId) => ({ bookId }));
@@ -152,6 +160,7 @@ function BookshelfContent({ conversionMode = 'tw' }) {
     [displayBooks, sortBy, sortMetaMap, sortDirection]
   );
 
+  // Changes when any visible book is refreshed, so its search/filter metadata is re-read.
   const searchMetaRefreshKey = useMemo(
     () => bookIds.map((id) => bookDataVersions[id] || 0).join(','),
     [bookIds, bookDataVersions]
@@ -179,6 +188,8 @@ function BookshelfContent({ conversionMode = 'tw' }) {
 
   const hasSearch = Boolean(searchQuery.trim());
 
+  // Search-only results, passed to the filter panel so its per-chip counts respect
+  // the current search. booksForDisplay below applies both search and filters.
   const filterBaseItems = useMemo(() => {
     if (!hasSearch) return sortedDisplayBooks;
     return sortedDisplayBooks.filter(({ bookId }) =>
@@ -265,6 +276,8 @@ function BookshelfContent({ conversionMode = 'tw' }) {
     }
   }, [manageMode, resetRefreshingOnManageExit]);
 
+  // Drop selections hidden by search/filter so bulk actions only touch visible books.
+  // Returns prev when nothing was pruned to skip a needless re-render.
   useEffect(() => {
     if (!manageMode) return;
     setSelectedBookIds((prev) => {
@@ -279,6 +292,8 @@ function BookshelfContent({ conversionMode = 'tw' }) {
     setSearchQuery('');
   }, [activeTab]);
 
+  // Drag indexes map onto the full stored order, so reordering a filtered subset
+  // would move the wrong books.
   useEffect(() => {
     if (hasSearch || hasActiveFilters) setReorderMode(false);
   }, [hasSearch, hasActiveFilters]);
@@ -509,6 +524,8 @@ function BookshelfContent({ conversionMode = 'tw' }) {
     setCollections(cols);
   }, []);
 
+  // The persisted tab may point at a collection that no longer exists. Wait for the
+  // first load so a valid saved tab is not reset while collections is still [].
   useEffect(() => {
     if (!dataLoaded) return;
     if (activeTab !== ALL_TAB && !collections.find((c) => c.id === activeTab)) {
@@ -530,6 +547,7 @@ function BookshelfContent({ conversionMode = 'tw' }) {
   const manageBarVisible = manageMode && !reorderMode;
 
   return (
+    // Extra bottom padding keeps the last row clear of the fixed manage action bar.
     <Wrapper
       key={refreshKey}
       $gap={24}

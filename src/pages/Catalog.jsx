@@ -21,10 +21,16 @@ import { PrimaryButton } from '../components/ui/PrimaryButton';
 import DownloadAllConfirmModal from '../components/catalog/DownloadAllConfirmModal';
 import ExportBookModalHost from '../components/export/ExportBookModalHost';
 
+/**
+ * Book catalog page (/catalog?bookId=&page=): book header with read/download/export actions
+ * and the paginated chapter list. Book data comes from useBookLoader; downloads go through
+ * the DownloadManager context.
+ */
 function Catalog() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const bookId = searchParams.get('bookId');
+  // ?page= is 1-based and counts pages as displayed (it follows the current sort order).
   const pageParam = parseInt(searchParams.get('page') || '1', 10);
   const [lastReadItemId, setLastReadItemId] = useState(null);
 
@@ -46,6 +52,8 @@ function Catalog() {
   const itemDataList = bookInfo?.item_data_list ?? [];
   const totalChapters = itemDataList.length;
   const totalPages = getTotalPages(totalChapters, CHAPTERS_PER_PAGE);
+  // Until bookInfo loads totalPages is 1, so currentPage is clamped to 0; the redirect
+  // effect below only fixes an out-of-range ?page= once the real page count is known.
   const safePageParam = Number.isFinite(pageParam) && pageParam > 0 ? pageParam : 1;
   const currentPage = Math.min(safePageParam, totalPages) - 1;
 
@@ -66,6 +74,7 @@ function Catalog() {
     navigate(buildCatalogUrl(bookId, totalPages), { replace: true });
   }, [bookInfo, bookId, safePageParam, totalPages, navigate]);
 
+  // Feeds the download-all button; re-checked whenever any download completes.
   useEffect(() => {
     const list = bookInfo?.item_data_list;
     if (!list?.length) {
@@ -76,6 +85,7 @@ function Catalog() {
   }, [bookInfo, completedDownloads]);
 
   const hasUncachedChapters = uncachedItemIds.length > 0;
+  // Continue from the last-read chapter, else start at chapter one.
   const readItemId = lastReadItemId || itemDataList[0]?.item_id;
   const readAction = readItemId ? (
     <PrimaryButton type="button" onClick={() => navigate(buildChapterUrl(readItemId, bookId))}>
@@ -111,6 +121,7 @@ function Catalog() {
     setCatalogSortDirection(next);
     setSortOrderState(next);
     window.scrollTo(0, 0);
+    // Page N means different chapters after flipping the order, so jump back to page 1.
     navigate(buildCatalogUrl(bookId));
   };
 
@@ -118,10 +129,12 @@ function Catalog() {
     setExportBookOpen(true);
   };
 
+  // Early returns sit after all hooks to keep hook order stable.
   if (!bookId) {
     return <Navigate to={ROUTES.home} replace />;
   }
 
+  // A failed refresh only toasts and keeps the loaded book (see useBookLoader); this is the first-load failure.
   if (error && !bookInfo) {
     return <Error message={error} href={ROUTES.home} />;
   }

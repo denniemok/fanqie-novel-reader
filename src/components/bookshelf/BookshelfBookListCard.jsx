@@ -166,6 +166,10 @@ const SelectionBadge = styled.div`
   }
 `;
 
+/**
+ * List (row) card for one bookshelf book. Loading, click and quick-action logic
+ * lives in useBookshelfBookCard, shared with BookshelfBookGridCard; this file is layout.
+ */
 function BookshelfBookListCard({
   bookId,
   onClick,
@@ -214,8 +218,10 @@ function BookshelfBookListCard({
     onDeleteClick,
     onDeleteLocalDataClick,
   });
+  // Narrow screens: quick actions move from an overlay on the card to a footer row below it.
   const useActionFooter = useMediaQuery(CARD_ACTION_FOOTER_MEDIA_QUERY);
 
+  // No data and not loading means the load failed; the hook already toasts the error.
   if (!bookInfo) {
     if (isLoading) {
       return (

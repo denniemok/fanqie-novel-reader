@@ -137,6 +137,12 @@ const PinnedEndGroup = styled.div`
   }
 `;
 
+/**
+ * Reader top bar: book/chapter titles, nav buttons, reader settings toggle and a
+ * progress line. `bookInfo` is null when the chapter was opened without a bookId,
+ * so only the chapter title is shown. `showChapterTitle` is driven by the Chapter
+ * page's heading observer.
+ */
 function ChapterTopBar({
   chapterData,
   bookInfo,
@@ -150,13 +156,17 @@ function ChapterTopBar({
   const { variant } = useBookDisplayVariant();
   const novelData = chapterData?.novel_data;
   const convertedTitle = useConvertedText(novelData?.title, conversionMode);
+  // bookId is passed so a book without a name still gets a "書籍 <id>" fallback.
   const { book_name: displayBookName } = resolveBookDisplay(bookInfo, variant, bookId);
   const convertedBookName = useConvertedText(displayBookName, conversionMode);
   const convertedAuthor = useConvertedText(bookInfo?.book_info?.author ?? bookInfo?.author, conversionMode);
 
+  // After the hooks so hook order stays stable.
   if (!chapterData) return null;
 
   const displayTitle = convertedTitle || (itemId ? `第 ${itemId} 章` : '章節');
+  // With a bookId, order / serial_count are strings (1-based position and total) built from
+  // the book directory in buildNovelDataFromDirectory, hence the parseInt.
   const { order, serial_count } = novelData ?? {};
   const progress = order && serial_count
     ? ((parseInt(order, 10) / parseInt(serial_count, 10)) * 100).toFixed(1)

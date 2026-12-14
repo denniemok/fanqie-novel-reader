@@ -43,11 +43,17 @@ import DiscoverBookList from './DiscoverBookList';
 import DiscoverBookSkeletons from './DiscoverBookSkeletons';
 import { OthersPanel, SearchResultCapHint } from './styles';
 
+/**
+ * Discover page: search, rank and recommend tabs plus the "others" (book ID / help) panel.
+ * The URL is the source of truth: /discover/:tab/:section, with ?q= for search.
+ * Fetching lives in useDiscoverBookList; filters, sort and view mode persist via storage.
+ */
 function DiscoverBooks({ conversionMode = 'tw' }) {
   const navigate = useNavigate();
   const { notifyError } = useToast();
   const { tab, section } = useParams();
   const [searchParams] = useSearchParams();
+  // Unknown tabs or missing/invalid sections come back with a redirect target instead.
   const {
     activePrimary,
     activeSecondary,
@@ -57,6 +63,7 @@ function DiscoverBooks({ conversionMode = 'tw' }) {
   } = resolveDiscoverRoute(tab, section);
   const submittedQuery = searchParams.get('q')?.trim() ?? '';
   const redirectTo = redirectTab ? buildDiscoverUrl(redirectTab, redirectSection) : null;
+  // ?q= only means something on the search tab; elsewhere redirect to the same tab without it.
   const stripSearchQuery = activePrimary !== PRIMARY_TAB_SEARCH && submittedQuery;
   const searchRedirectTo = stripSearchQuery
     ? buildDiscoverUrl(activePrimary, activeSecondary)
@@ -99,6 +106,7 @@ function DiscoverBooks({ conversionMode = 'tw' }) {
     addToHistoryOnOpenIfInCollection: true,
   });
 
+  // Don't fetch for a URL we are about to redirect away from.
   const skipFetch = Boolean(redirectTo || searchRedirectTo);
   const { books, loading, error } = useDiscoverBookList({
     activePrimary,
@@ -122,10 +130,12 @@ function DiscoverBooks({ conversionMode = 'tw' }) {
     getMeta: extractDiscoverBookFilterMeta,
   });
 
+  // Keep the input in sync when ?q= changes from outside the form (back/forward, links).
   useEffect(() => {
     setSearchInput(submittedQuery);
   }, [submittedQuery]);
 
+  // Remember the last tab so the Discover nav link (buildDefaultDiscoverUrl) reopens it.
   useEffect(() => {
     if (redirectTo || searchRedirectTo) return;
     if (activePrimary === PRIMARY_TAB_OTHERS) return;
@@ -149,6 +159,7 @@ function DiscoverBooks({ conversionMode = 'tw' }) {
     }
     const tabs = SECONDARY_TABS_BY_PRIMARY[id] ?? [];
     const defaultId = DEFAULT_SECONDARY_BY_PRIMARY[id];
+    // Keep the current section if the new tab has one with the same id, else use its default.
     const keepSection = tabs.some((t) => t.id === activeSecondary) ? activeSecondary : defaultId;
     setDiscoverActiveTab({ primary: id, secondary: keepSection });
     navigate(buildDiscoverUrl(id, keepSection));
@@ -183,6 +194,7 @@ function DiscoverBooks({ conversionMode = 'tw' }) {
     setRefreshKey((key) => key + 1);
   };
 
+  // The collection modal's "全部" entry is backed by reading history, not a real collection.
   const handleToggleAll = useCallback(async (bookIds, shouldInclude) => {
     const ids = (Array.isArray(bookIds) ? bookIds : [bookIds]).map(String);
     try {
@@ -214,6 +226,7 @@ function DiscoverBooks({ conversionMode = 'tw' }) {
     onAddToCollection: openAddToCollection,
   });
 
+  // Redirects come after all hooks so hook order stays stable between renders.
   if (redirectTo) {
     return <Navigate to={redirectTo} replace />;
   }
@@ -302,6 +315,7 @@ function DiscoverBooks({ conversionMode = 'tw' }) {
         />
       )}
 
+      {/* The API returns at most SEARCH_RESULT_LIMIT results (backend SEARCH_RESULT_COUNT), so hitting it means matches may be cut off. */}
       {showSearchContent && submittedQuery && !loading && !error && books.length >= SEARCH_RESULT_LIMIT && sortedBooks.length > 0 && (
         <SearchResultCapHint>
           顯示前 {SEARCH_RESULT_LIMIT} 筆結果，請嘗試更精確的關鍵字

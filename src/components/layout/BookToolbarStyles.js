@@ -2,8 +2,14 @@ import styled, { css } from 'styled-components';
 import { toolbarRetroUnit } from '../../utils/styled/retro';
 import { HorizontalScrollInner } from '../ui/HorizontalScrollArea';
 
+/**
+ * Shared styles for the bookshelf and discover toolbars (tabs, search, sort,
+ * view toggle, filter panel). Controls share TOOLBAR_CONTROL_HEIGHT so they line up.
+ */
+
 export const TOOLBAR_CONTROL_HEIGHT = '44px';
 
+/** SelectDropdown props for the sort control embedded in SortUnit. */
 export const TOOLBAR_SORT_DROPDOWN_PROPS = {
   attachedLabel: '排序',
   hideAttachedLabelOnMobile: true,
@@ -180,6 +186,7 @@ export const ToolbarRoot = styled.div`
   flex-direction: column;
   gap: 12px;
   position: relative;
+  /* Lifts the toolbar's inline (non-portaled) dropdown menus above the book list below. */
   z-index: 30;
 `;
 
@@ -209,11 +216,13 @@ export const SortUnit = styled.div`
   align-items: stretch;
   height: ${TOOLBAR_CONTROL_HEIGHT};
   box-sizing: border-box;
+  /* The sort menu renders inline inside this unit, so it must not be clipped. */
   overflow: visible;
   margin-right: auto;
   ${toolbarGroup}
 `;
 
+/** Button after the sort dropdown (e.g. direction); pair with SelectDropdown `hasTrailing`. */
 export const SortTrailingBtn = styled.button`
   padding: 0 12px;
   height: 100%;

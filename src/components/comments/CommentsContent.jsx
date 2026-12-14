@@ -28,6 +28,7 @@ const SectionTitle = styled.h1`
   }
 `;
 
+// `convertedContext` is the API's free-text `context` summary for the comment list, already zh-converted.
 function CommentStatsHeading({ commentCnt, convertedContext }) {
   if (!(commentCnt > 0 || convertedContext)) return null;
 
@@ -109,6 +110,11 @@ const ListLoading = styled.p`
   color: var(--text-color-secondary);
 `;
 
+/**
+ * Body of the Comments page: book header (or a bare tool row if book details failed),
+ * the comment list and prev/next paging. Stateless; data and paging come from pages/Comments.jsx.
+ * The API only reports has_more, not a page count, so the pager shows the current page alone.
+ */
 function CommentsContent({
   bookId,
   bookInfo,
@@ -139,6 +145,7 @@ function CommentsContent({
       )}
       <Section>
         <CommentStatsHeading commentCnt={commentCnt} convertedContext={convertedContext} />
+        {/* Page changes and refreshes swap only the list for a loading line; the header stays put. */}
         {pageLoading ? (
           <ListLoading>載入中…</ListLoading>
         ) : comments.length === 0 ? (

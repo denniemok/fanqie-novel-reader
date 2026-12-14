@@ -4,6 +4,9 @@ import { bookCardSurface, bookCardCoverZoom, bookCoverImage, coverMetaBadge, boo
 import { SearchBar, TabBar, TabRow, Tab, TOOLBAR_CONTROL_HEIGHT } from '../layout/BookToolbarStyles';
 import { IconButton } from '../ui/IconButton';
 
+// Shared styled-components for the Discover page (DiscoverBooks, DiscoverToolbar, the
+// Discover list/grid cards and skeletons): search bar, tabs, cards, skeletons.
+
 export const SearchForm = styled.form`
   display: flex;
   align-items: stretch;
@@ -148,6 +151,7 @@ export const DiscoverListSkeletonCard = styled.div`
   }
 `;
 
+// Same size as BookInfo's compact cover, so the list doesn't jump when real cards load.
 export const ListSkeletonCover = styled.div`
   width: 100px;
   height: 134px;

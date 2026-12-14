@@ -147,6 +147,11 @@ const IconBtn = styled.button`
   }
 `;
 
+/**
+ * Create, rename (inline), delete and drag-reorder collections. Storage writes are
+ * done by the parent's callbacks (BookshelfContent via BookshelfModals); this modal
+ * only holds the inline edit and delete-confirm state.
+ */
 function CollectionManagementModal({
   collections,
   activeTab,
@@ -193,6 +198,7 @@ function CollectionManagementModal({
 
   const handleReorder = async (fromIndex, toIndex) => {
     await onReorderCollections(fromIndex, toIndex);
+    // Remount SortableBooks so its index-based drag state starts clean for the new order.
     setListKey((k) => k + 1);
   };
 
