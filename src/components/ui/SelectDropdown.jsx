@@ -1,14 +1,17 @@
-import { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown } from 'lucide-react';
 import styled, { css } from 'styled-components';
 import { thinScrollbarStyles } from '../../utils/styled/scrollbars';
 import { retroGlassButtonStyles } from '../../utils/styled/retro';
 import { DropdownOptionLine } from '../../utils/styled/dropdown';
+import { useDropdownMenu, useRepositionWhileOpen } from '../../hooks/useDropdownMenu';
 
 const MENU_GAP = 8;
 const MENU_MAX_HEIGHT = 280;
+// Above modals, so a portaled menu opened from a modal form is not hidden behind it.
 const MENU_PORTAL_Z_INDEX = 1300;
+// Rough per-option height, only used to guess whether the menu fits below the trigger.
 const MENU_ROW_HEIGHT = 48;
 
 const SelectWrapper = styled.div`
@@ -226,6 +229,11 @@ const Option = styled.button`
   `}
 `;
 
+/**
+ * Fixed-position style for the portaled menu, from the trigger's viewport rect.
+ * `openUpwardPref` is true, false or 'auto'; 'auto' flips upward only when the
+ * estimated menu height does not fit below and there is more room above.
+ */
 function computeMenuPlacement(triggerRect, optionCount, openUpwardPref, menuAlign) {
   const estimatedHeight = Math.min(optionCount * MENU_ROW_HEIGHT + 8, MENU_MAX_HEIGHT);
   const spaceBelow = window.innerHeight - triggerRect.bottom - MENU_GAP;
@@ -236,6 +244,7 @@ function computeMenuPlacement(triggerRect, optionCount, openUpwardPref, menuAlig
     openUpward = spaceBelow < estimatedHeight && spaceAbove > spaceBelow;
   }
 
+  // Shrink to the available space, but never below 120px so a few rows stay usable.
   const maxHeight = Math.min(
     MENU_MAX_HEIGHT,
     Math.max(openUpward ? spaceAbove : spaceBelow, 120),
@@ -254,6 +263,8 @@ function computeMenuPlacement(triggerRect, optionCount, openUpwardPref, menuAlig
     style.transform = 'translateX(-50%)';
   }
 
+  // Anchor by `bottom` when opening upward so the menu grows up from the trigger
+  // whatever its real height.
   if (openUpward) {
     style.bottom = window.innerHeight - triggerRect.top + MENU_GAP;
     style.top = 'auto';
@@ -267,6 +278,13 @@ function computeMenuPlacement(triggerRect, optionCount, openUpwardPref, menuAlig
 
 /**
  * Custom select dropdown styled like the catalog page picker.
+ * The menu renders inline (positioned by CSS) by default. Pass `menuPortal` when
+ * an ancestor clips overflow, e.g. inside a modal (see MODAL_SELECT_PROPS in
+ * ModalFormSection.jsx); the menu is then portaled to document.body and kept
+ * pinned to the trigger with useRepositionWhileOpen.
+ * `attachedLabel` / `embedded` render the trigger as part of a grouped control
+ * (label + select sharing one border); `hasTrailing` squares the right corners
+ * when another control follows it.
  */
 function SelectDropdown({
   options,
@@ -290,10 +308,8 @@ function SelectDropdown({
   renderOption,
   renderValue,
 }) {
-  const [open, setOpen] = useState(false);
+  const { open, setOpen, triggerRef: ref, menuRef } = useDropdownMenu();
   const [menuPlacement, setMenuPlacement] = useState({ openUpward: false, style: {} });
-  const ref = useRef(null);
-  const menuRef = useRef(null);
   const selected = options.find((opt) => opt.value === value) ?? options[0];
   const attached = Boolean(attachedLabel);
   const grouped = attached || embedded;
@@ -302,40 +318,19 @@ function SelectDropdown({
     if (!ref.current) return;
     const rect = ref.current.getBoundingClientRect();
     setMenuPlacement(computeMenuPlacement(rect, options.length, openUpward, menuAlign));
-  }, [menuAlign, openUpward, options.length]);
+  }, [ref, menuAlign, openUpward, options.length]);
 
-  useLayoutEffect(() => {
-    if (!open || !menuPortal) return undefined;
-
-    updateMenuPlacement();
-
-    const handleReposition = () => updateMenuPlacement();
-    window.addEventListener('resize', handleReposition);
-    window.addEventListener('scroll', handleReposition, true);
-
-    return () => {
-      window.removeEventListener('resize', handleReposition);
-      window.removeEventListener('scroll', handleReposition, true);
-    };
-  }, [open, menuPortal, updateMenuPlacement]);
+  // Only a portaled menu needs live positioning; the inline menu is placed by CSS.
+  useRepositionWhileOpen(open && menuPortal, updateMenuPlacement);
 
   const handleToggle = () => {
+    // Measure before opening so the first portaled frame is already in place.
     if (!open && menuPortal && ref.current) {
       const rect = ref.current.getBoundingClientRect();
       setMenuPlacement(computeMenuPlacement(rect, options.length, openUpward, menuAlign));
     }
     setOpen((prev) => !prev);
   };
-
-  useEffect(() => {
-    if (!open) return undefined;
-    const handleClickOutside = (e) => {
-      if (ref.current?.contains(e.target) || menuRef.current?.contains(e.target)) return;
-      setOpen(false);
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [open]);
 
   const renderLabel = (opt) => {
     if (renderOption) return renderOption(opt);

@@ -1,10 +1,11 @@
-import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
+import React, { useState, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { Pencil } from 'lucide-react';
 import styled from 'styled-components';
 import { IconButton } from './IconButton';
 import ApiOverallBadge from '../settings/ApiOverallBadge';
 import { thinScrollbarStyles } from '../../utils/styled/scrollbars';
+import { useDropdownMenu, useRepositionWhileOpen } from '../../hooks/useDropdownMenu';
 
 const Wrapper = styled.div`
   position: relative;
@@ -156,6 +157,12 @@ const MenuFooterButton = styled.button`
   }
 `;
 
+/**
+ * Fixed-position style for the portaled menu, kept inside a 16px viewport margin.
+ * 'left' opens beside the trigger (used in the reader side panel), vertically
+ * clamped; the default opens below, right-aligned to the trigger, and flips
+ * above when it would run past the bottom of the viewport.
+ */
 function getMenuStyle(anchor, placement) {
   const rect = anchor.getBoundingClientRect();
   const gap = 8;
@@ -190,6 +197,10 @@ function getMenuStyle(anchor, placement) {
 
 /**
  * Reusable icon dropdown for selecting from a list of options.
+ * The menu is always portaled to document.body and repositioned on scroll/resize
+ * via useRepositionWhileOpen (src/hooks/useDropdownMenu.js).
+ * `onEditOption(opt)` may return `{ title, onClick }` to add a pencil button to that
+ * row. `footer` is a node or a `(close) => node` render function.
  */
 function IconDropdown({
   icon,
@@ -203,41 +214,18 @@ function IconDropdown({
   menuPlacement = 'bottom',
   onEditOption,
 }) {
-  const [open, setOpen] = useState(false);
+  const { open, setOpen, triggerRef: ref, menuRef } = useDropdownMenu();
   const [menuStyle, setMenuStyle] = useState(null);
-  const ref = useRef(null);
-  const menuRef = useRef(null);
 
-  useLayoutEffect(() => {
-    if (!open) {
-      setMenuStyle(null);
-      return undefined;
-    }
+  const updateMenuPosition = useCallback(() => {
+    if (!ref.current) return;
+    setMenuStyle(getMenuStyle(ref.current, menuPlacement));
+  }, [ref, menuPlacement]);
 
-    const updateMenuPosition = () => {
-      if (!ref.current) return;
-      setMenuStyle(getMenuStyle(ref.current, menuPlacement));
-    };
+  useRepositionWhileOpen(open, updateMenuPosition);
 
-    updateMenuPosition();
-    window.addEventListener('resize', updateMenuPosition);
-    window.addEventListener('scroll', updateMenuPosition, true);
-    return () => {
-      window.removeEventListener('resize', updateMenuPosition);
-      window.removeEventListener('scroll', updateMenuPosition, true);
-    };
-  }, [open, menuPlacement]);
-
-  useEffect(() => {
-    if (!open) return undefined;
-    const handleClickOutside = (e) => {
-      if (ref.current?.contains(e.target) || menuRef.current?.contains(e.target)) return;
-      setOpen(false);
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [open]);
-
+  // menuStyle stays null until the first layout-effect measurement, so the menu
+  // never paints unpositioned.
   const menu = open && !disabled && menuStyle && (
     <Menu ref={menuRef} role="listbox" aria-label={ariaLabel} style={menuStyle}>
       {options.map((opt) => {
