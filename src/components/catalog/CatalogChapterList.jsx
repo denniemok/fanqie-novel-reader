@@ -122,6 +122,12 @@ const MenuItem = styled.li`
   }
 `;
 
+/**
+ * Paginated chapter list for the Catalog page, with a PageBar above and below.
+ * Page state and sort order are owned by Catalog; page math lives in utils/book/catalogPagination.js.
+ * `itemDataList` is always in ascending (book) order; `currentPage` is the page as displayed,
+ * so in descending order page 0 holds the newest chapters.
+ */
 function CatalogChapterList({
   itemDataList,
   sortOrder,
@@ -136,6 +142,7 @@ function CatalogChapterList({
   onSortChange,
 }) {
   const { isDownloading } = useDownloadManager();
+  // Manage mode (per-chapter download/delete buttons) is remembered across books and visits.
   const [manageMode, setManageMode] = useState(getCatalogManageMode);
   const totalChapters = itemDataList?.length ?? 0;
   const totalPages = getTotalPages(totalChapters, chaptersPerPage);
@@ -175,6 +182,7 @@ function CatalogChapterList({
           </MenuItem>
         ))}
       </MenuList>
+      {/* The bottom bar sits near the viewport edge, so its page menu opens upward. */}
       <PageBar {...pageBarProps} menuOpensUp />
     </CatalogPanel>
   );
@@ -197,20 +205,13 @@ function MenuItemLink({ item, bookId, conversionMode, isDownloading }) {
 function ChapterActions({ item, manageMode, onChapterDeleted }) {
   const { addToQueue, isDownloading, completedDownloads } = useDownloadManager();
   const itemId = item.item_id;
-  const [deleted, setDeleted] = useState(false);
-  const [actualCached, setActualCached] = useState(false);
+  const [cached, setCached] = useState(false);
   const downloading = isDownloading(itemId);
-  const cached = actualCached && !deleted;
 
+  // completedDownloads is only a change signal: re-check the cache whenever any download finishes.
   useEffect(() => {
-    isChapterCached(itemId).then(setActualCached);
+    isChapterCached(itemId).then(setCached);
   }, [itemId, completedDownloads]);
-
-  useEffect(() => {
-    if (actualCached && deleted) {
-      setDeleted(false);
-    }
-  }, [actualCached, deleted]);
 
   const getActionIcon = () => {
     if (downloading) return <Minus size={18} style={{ opacity: 0.5 }} />;
@@ -232,14 +233,14 @@ function ChapterActions({ item, manageMode, onChapterDeleted }) {
 
   const handleClick = () => {
     if (downloading) return;
+    // Second arg is forceRefresh: re-download a cached chapter instead of reusing the cache.
     addToQueue(itemId, cached);
   };
 
   const handleDelete = async () => {
     if (downloading) return;
     await deleteChapter(itemId);
-    setActualCached(false);
-    setDeleted(true);
+    setCached(false);
     onChapterDeleted?.(itemId);
   };
 
