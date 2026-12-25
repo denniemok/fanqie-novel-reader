@@ -11,7 +11,8 @@ import { Section } from '../../utils/styled/sections';
 import { thinScrollbarStyles } from '../../utils/styled/scrollbars';
 import ApiOverallBadge from '../settings/ApiOverallBadge';
 
-// Keys must match `apis[].endpoints` in the backend /status response.
+// Keys must match `apis[].endpoints` in the backend /status response, which
+// leaves out endpoints a mirror doesn't offer.
 const ENDPOINTS = [
   { key: 'detail', label: '詳情' },
   { key: 'directory', label: '目錄' },
@@ -297,9 +298,16 @@ function StatusContent() {
                     </td>
                     {ENDPOINTS.map((ep) => {
                       const result = api.endpoints?.[ep.key];
-                      const ok = result?.ok;
+                      if (!result) {
+                        return (
+                          <td key={ep.key}>
+                            <Latency>不支援</Latency>
+                          </td>
+                        );
+                      }
+                      const ok = result.ok;
                       // Error text is shown as a hover tooltip on the failed status.
-                      const errorDetail = !ok ? result?.error : null;
+                      const errorDetail = !ok ? result.error : null;
                       return (
                         <td key={ep.key}>
                           <EndpointCell>
@@ -311,7 +319,7 @@ function StatusContent() {
                               {ok ? <Check size={14} strokeWidth={2.5} /> : <X size={14} strokeWidth={2.5} />}
                               {ok ? '正常' : '失敗'}
                             </StatusRow>
-                            {result?.latency_ms != null && (
+                            {result.latency_ms != null && (
                               <Latency>{result.latency_ms} ms</Latency>
                             )}
                           </EndpointCell>

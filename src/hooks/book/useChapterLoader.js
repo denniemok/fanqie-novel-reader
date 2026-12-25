@@ -35,7 +35,7 @@ export function useChapterLoader(itemId, bookId) {
 
     const loadPromise = bookId
       ? Promise.all([
-          fetchItem(itemId, { forceRefresh, signal: effectiveSignal }),
+          fetchItem(itemId, { bookId, forceRefresh, signal: effectiveSignal }),
           fetchBookDetailAndDirectory(bookId, { forceRefresh: false, signal: effectiveSignal }),
         ]).then(([contentRes, bookLoad]) => {
           const contentData = contentRes;

@@ -202,7 +202,8 @@ export async function fetchBookDirectory(bookId, { forceRefresh = false, signal 
   return data;
 }
 
-export async function fetchItem(itemId, { forceRefresh = false, signal } = {}) {
+/** `bookId` is optional for most mirrors, but type 4 ones can't serve a chapter without it. */
+export async function fetchItem(itemId, { bookId, forceRefresh = false, signal } = {}) {
   if (!forceRefresh) {
     const cached = await chapterCache.get(itemId);
     // `!= null` so an empty-string chapter still counts as cached.
@@ -211,7 +212,7 @@ export async function fetchItem(itemId, { forceRefresh = false, signal } = {}) {
     }
   }
 
-  const url = buildProxyUrl('content', { item_id: itemId });
+  const url = buildProxyUrl('content', { book_id: bookId, item_id: itemId });
   const data = await fetchJson(url, { signal });
   const content = data.content ?? '';
   await chapterCache.set(itemId, content);

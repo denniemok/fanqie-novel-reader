@@ -178,7 +178,7 @@ function CatalogChapterList({
         {paginatedItems.map((item) => (
           <MenuItem key={item.item_id}>
             <MenuItemLink item={item} bookId={bookId} conversionMode={conversionMode} isDownloading={isDownloading(item.item_id)} />
-            <ChapterActions item={item} manageMode={manageMode} onChapterDeleted={onChapterDeleted} />
+            <ChapterActions item={item} bookId={bookId} manageMode={manageMode} onChapterDeleted={onChapterDeleted} />
           </MenuItem>
         ))}
       </MenuList>
@@ -202,7 +202,7 @@ function MenuItemLink({ item, bookId, conversionMode, isDownloading }) {
   return <Link to={buildChapterUrl(item.item_id, bookId)}>{convertedTitle}</Link>;
 }
 
-function ChapterActions({ item, manageMode, onChapterDeleted }) {
+function ChapterActions({ item, bookId, manageMode, onChapterDeleted }) {
   const { addToQueue, isDownloading, completedDownloads } = useDownloadManager();
   const itemId = item.item_id;
   const [cached, setCached] = useState(false);
@@ -233,8 +233,8 @@ function ChapterActions({ item, manageMode, onChapterDeleted }) {
 
   const handleClick = () => {
     if (downloading) return;
-    // Second arg is forceRefresh: re-download a cached chapter instead of reusing the cache.
-    addToQueue(itemId, cached);
+    // Last arg is forceRefresh: re-download a cached chapter instead of reusing the cache.
+    addToQueue(bookId, itemId, cached);
   };
 
   const handleDelete = async () => {

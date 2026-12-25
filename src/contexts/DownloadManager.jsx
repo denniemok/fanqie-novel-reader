@@ -93,7 +93,7 @@ export function DownloadManagerProvider({ children }) {
     while (activeCountRef.current < MAX_CONCURRENT_DOWNLOADS && queue.length > 0) {
       const task = queue.shift();
       if (!task) break;
-      const { itemId, forceRefresh } = task;
+      const { bookId, itemId, forceRefresh } = task;
       // Use ref — not state.downloading — so we always read the current set
       // even when this callback is invoked from a stale closure in finally().
       if (downloadingRef.current.has(itemId)) continue;
@@ -104,7 +104,7 @@ export function DownloadManagerProvider({ children }) {
       abortControllersRef.current.set(itemId, controller);
       const { signal } = controller;
 
-      const runFetch = () => fetchItem(itemId, { forceRefresh, signal });
+      const runFetch = () => fetchItem(itemId, { bookId, forceRefresh, signal });
 
       // One retry after RETRY_DELAY_MS, then give up and toast the error.
       // Aborts skip the retry and are not reported, since they come from stopDownloadAll.
@@ -134,7 +134,7 @@ export function DownloadManagerProvider({ children }) {
     syncQueueLength();
   }, [notifyError, syncQueueLength]);
 
-  const addToQueue = useCallback((itemId, forceRefresh = false) => {
+  const addToQueue = useCallback((bookId, itemId, forceRefresh = false) => {
     if (!itemId) return;
     if (downloadingRef.current.has(itemId)) return;
     const queue = queueRef.current;
@@ -144,7 +144,7 @@ export function DownloadManagerProvider({ children }) {
       existing.forceRefresh = existing.forceRefresh || forceRefresh;
       return;
     }
-    queue.push({ itemId, forceRefresh });
+    queue.push({ bookId, itemId, forceRefresh });
     syncQueueLength();
     processQueue();
   }, [processQueue, syncQueueLength]);
@@ -159,7 +159,7 @@ export function DownloadManagerProvider({ children }) {
     dispatch({ type: 'START_DOWNLOAD_ALL', bookId, itemIds });
     // Seed only the first chunk; the batch effect queues the rest after each cooldown.
     const batch = itemIds.slice(0, MAX_CONCURRENT_DOWNLOADS);
-    batch.forEach((itemId) => addToQueue(itemId, false));
+    batch.forEach((itemId) => addToQueue(bookId, itemId, false));
   }, [addToQueue]);
 
   // Aborts every in-flight fetch and empties the queue, so manually queued single
@@ -197,7 +197,7 @@ export function DownloadManagerProvider({ children }) {
         return;
       }
       const batch = uncachedItems.slice(0, MAX_CONCURRENT_DOWNLOADS);
-      batch.forEach((itemId) => addToQueue(itemId, false));
+      batch.forEach((itemId) => addToQueue(state.downloadAllBookId, itemId, false));
     });
   }, [state.downloadAllBookId, state.downloadAllItemIds, state.downloadAllStatus, addToQueue]);
 
@@ -233,7 +233,7 @@ export function DownloadManagerProvider({ children }) {
             batchCooldownRef.current = null;
             if (cancelled) return;
             const batch = uncachedItems.slice(0, MAX_CONCURRENT_DOWNLOADS);
-            batch.forEach((itemId) => addToQueue(itemId, false));
+            batch.forEach((itemId) => addToQueue(state.downloadAllBookId, itemId, false));
           }, BATCH_COOLDOWN_MS);
         }
       });

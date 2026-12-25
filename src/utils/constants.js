@@ -106,6 +106,7 @@ export const API_OPTIONS = [
   { value: 'cn-2', label: 'cn-2' },
   { value: 'sg-1', label: 'sg-1' },
   { value: 'sg-2', label: 'sg-2' },
+  { value: 'us-1', label: 'us-1' },
 ];
 
 /**
