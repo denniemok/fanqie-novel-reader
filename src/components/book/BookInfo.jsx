@@ -8,15 +8,15 @@ import { buildDiscoverUrl } from '../../utils/navigation';
 import { resolveBookDisplay } from '../../utils/book/bookInfo';
 import { useBookDisplayVariant } from '../../contexts/BookDisplayVariantContext';
 import BookCoverImg from './BookCoverImg';
-import { CoverProgress, formatProgress } from './ReadingProgress';
+import { CoverProgress, formatChapterLabel } from './ReadingProgress';
 import { PrimaryButton } from '../ui/PrimaryButton';
 import { HorizontalScrollArea, HorizontalScrollInner } from '../ui/HorizontalScrollArea';
 
 const InfoWrapper = styled.div`
   display: flex;
-  padding: 28px;
+  padding: 24px;
   align-items: flex-start;
-  gap: 28px;
+  gap: 24px;
   background-color: var(--card-surface);
   background-image: var(--paper-grain);
   backdrop-filter: blur(14px);
@@ -32,7 +32,7 @@ const InfoWrapper = styled.div`
   /* With actions: the action row wraps under the cover and text at full card width. */
   &.has-action {
     flex-wrap: wrap;
-    row-gap: 20px;
+    row-gap: 16px;
 
     @media (max-width: 480px) { row-gap: 16px; }
   }
@@ -105,16 +105,17 @@ const CoverWrapper = styled.div`
     }
   }
 
+  /* With its label, as tall as the text beside it. */
   .variant-compact & {
     img {
-      width: 100px;
-      height: 134px;
+      width: 106px;
+      height: 141px;
     }
 
     @media (max-width: 480px) {
       img {
-        width: 96px;
-        height: 128px;
+        width: 102px;
+        height: 136px;
       }
     }
   }
@@ -136,10 +137,10 @@ const CoverMeta = styled.div`
   font-family: inherit;
 
   .variant-compact & {
-    width: 100px;
+    width: 106px;
 
     @media (max-width: 480px) {
-      width: 96px;
+      width: 102px;
     }
   }
 `;
@@ -172,12 +173,12 @@ const CoverPlaceholder = styled.div`
   }
 
   .variant-compact & {
-    width: 100px;
-    height: 134px;
+    width: 106px;
+    height: 141px;
 
     @media (max-width: 480px) {
-      width: 96px;
-      height: 128px;
+      width: 102px;
+      height: 136px;
     }
   }
 `;
@@ -188,7 +189,7 @@ const TextBlock = styled.div`
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 12px;
+  gap: 10px;
 
   .variant-compact & {
     gap: 8px;
@@ -350,6 +351,11 @@ const TagLinkText = styled(Link)`
   }
 `;
 
+/* Takes back the links' tap padding, so the row spaces like plain text. */
+const TagRow = styled(HorizontalScrollRow)`
+  margin: -6px 0;
+`;
+
 /** Searches with the original simplified tag, which is what the books are indexed by. */
 function TagLink({ tag, conversionMode }) {
   const convertedTag = useConvertedText(tag, conversionMode);
@@ -363,7 +369,7 @@ function TagLink({ tag, conversionMode }) {
 const MetaRow = styled(HorizontalScrollRow)`
   align-items: center;
   gap: 8px;
-  margin-top: 8px;
+  margin-top: 2px;
 
   .variant-compact & {
     margin-top: 4px;
@@ -443,7 +449,7 @@ function BookInfo({ bookInfo, conversionMode = 'tw', variant, action, progress, 
   const { book_name, thumb_url, fallback_thumb_url } = resolveBookDisplay(bookInfoData, displayVariant);
   const { author, abstract, tags, score, category, sub_info, word_number, creation_status, last_publish_time } = bookInfoData;
   const chapter_count = bookInfo?.chapter_count ?? null;
-  const chapterLabel = progress ? formatProgress(progress) : chapter_count && `共 ${chapter_count} 章節`;
+  const chapterLabel = formatChapterLabel(progress, chapter_count);
 
   const convertedAbstract = useConvertedText(abstract, conversionMode);
   const convertedBookName = useConvertedText(book_name, conversionMode);
@@ -507,7 +513,7 @@ function BookInfo({ bookInfo, conversionMode = 'tw', variant, action, progress, 
           isCompact ? (
             <Tags>{convertedTags}</Tags>
           ) : (
-            <HorizontalScrollArea as={HorizontalScrollRow} role="group" aria-label="標籤">
+            <HorizontalScrollArea as={TagRow} role="group" aria-label="標籤">
               {tags.split(',').map((tag) => tag.trim()).filter(Boolean).map((tag) => (
                 <TagLink key={tag} tag={tag} conversionMode={conversionMode} />
               ))}

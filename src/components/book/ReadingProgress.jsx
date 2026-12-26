@@ -32,8 +32,10 @@ const CoverTrack = styled(Track)`
   background: rgba(20, 18, 16, 0.55);
 `;
 
-export function formatProgress({ order, total }) {
-  return `${order} / ${total} 章`;
+/** "9 / 209 章" once started, else "共 209 章節", or null when the count is unknown. */
+export function formatChapterLabel(progress, chapterCount) {
+  if (progress) return `${progress.order} / ${progress.total} 章`;
+  return chapterCount ? `共 ${chapterCount} 章節` : null;
 }
 
 function ProgressFill({ progress }) {
@@ -51,7 +53,7 @@ function ReadingProgress({ progress }) {
   if (!progress) return null;
   return (
     <Wrapper>
-      <span>{formatProgress(progress)}</span>
+      <span>{formatChapterLabel(progress)}</span>
       <Track aria-hidden="true"><ProgressFill progress={progress} /></Track>
     </Wrapper>
   );

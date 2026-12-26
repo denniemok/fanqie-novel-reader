@@ -10,7 +10,7 @@ import { bookCardSurface, bookCardCoverZoom, bookCoverImage, coverMetaBadge, boo
 import { getCoverMetaEntries } from '../../utils/coverMetaLines';
 import { CardLoadingOverlay, CardActionButton } from '../book/CardActionButton';
 import BookCoverImg from '../book/BookCoverImg';
-import { CoverProgress, formatProgress } from '../book/ReadingProgress';
+import { CoverProgress, formatChapterLabel } from '../book/ReadingProgress';
 import BookRefreshError from '../book/BookRefreshError';
 import { BookQuickActions } from '../book/BookQuickActions';
 import {
@@ -152,7 +152,7 @@ const Title = styled.div`
   ${bookCardTitle}
 `;
 
-/* Progress shares the author's line, so cards with and without it stay the same height. */
+/* Chapters share the author's line, so every card stays the same height. */
 const AuthorRow = styled.div`
   display: flex;
   align-items: baseline;
@@ -160,7 +160,7 @@ const AuthorRow = styled.div`
   gap: 8px;
 `;
 
-const ProgressText = styled.span`
+const ChapterLabel = styled.span`
   flex-shrink: 0;
   color: var(--text-color-secondary);
   font-size: 12px;
@@ -284,6 +284,7 @@ function BookshelfBookGridCard({
   const convertedWordCount = useConvertedText(word_number, conversionMode);
   const convertedCategory = useConvertedText(category, conversionMode);
   const chapter_count = progress?.total ?? bookInfo?.chapter_count ?? null;
+  const chapterLabel = formatChapterLabel(progress, chapter_count);
 
   const coverMetaLines = getCoverMetaEntries(sortBy, {
     score,
@@ -361,7 +362,7 @@ function BookshelfBookGridCard({
         <Title>{convertedName || bookId}</Title>
         <AuthorRow>
           <Author $empty={!convertedAuthor}>{convertedAuthor || '\u00A0'}</Author>
-          {progress && <ProgressText>{formatProgress(progress)}</ProgressText>}
+          {chapterLabel && <ChapterLabel>{chapterLabel}</ChapterLabel>}
         </AuthorRow>
       </Info>
       {showItemActions && (

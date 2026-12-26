@@ -153,16 +153,16 @@ export const DiscoverListSkeletonCard = styled.div`
 
 // Same size as BookInfo's compact cover, so the list doesn't jump when real cards load.
 export const ListSkeletonCover = styled.div`
-  width: 100px;
-  height: 134px;
+  width: 106px;
+  height: 141px;
   flex-shrink: 0;
   border-radius: var(--border-radius-xs);
   background-color: var(--cover-bg);
   ${shimmerStyle}
 
   @media (max-width: 480px) {
-    width: 96px;
-    height: 128px;
+    width: 102px;
+    height: 136px;
   }
 `;
 
