@@ -138,7 +138,7 @@ export const CHINESE_FONTS = [
   { value: "'Cactus Classical Serif', 'Noto Serif TC', 'Noto Serif SC', serif", label: '仙人掌明體', webFont: 'Cactus+Classical+Serif' },
   // 楷體
   { value: "'BiauKai', '標楷體', 'Kaiti TC', 'Kaiti SC', sans-serif", label: '標楷體', system: true },
-  { value: "'LXGW WenKai TC', 'LXGW WenKai', sans-serif", label: '霞鷸文楷', webFont: 'LXGW+WenKai+TC:wght@400;700&family=LXGW+WenKai:wght@400;700' },
+  { value: "'LXGW WenKai TC', 'LXGW WenKai', sans-serif", label: '霞鶩文楷', webFont: 'LXGW+WenKai+TC:wght@400;700&family=LXGW+WenKai:wght@400;700' },
   { value: "'Iansui', 'LXGW WenKai TC', 'Noto Serif TC', sans-serif", label: '芫荽', webFont: 'Iansui' },
   // 黑體
   { value: "'Noto Sans TC', 'Noto Sans SC', sans-serif", label: '思源黑體', webFont: 'Noto+Sans+TC:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700' },
@@ -172,7 +172,6 @@ export const TEXT_BRIGHTNESS_STEP = 5;
 
 export const GITHUB_ISSUES_URL = 'https://github.com/denniemok/fanqie-novel-reader/issues';
 export const GITHUB_REPO_URL = 'https://github.com/denniemok/fanqie-novel-reader';
-export const GITHUB_README_URL = 'https://github.com/denniemok/fanqie-novel-reader/blob/main/README.md';
 
 export const MAX_CONCURRENT_DOWNLOADS = 5;
 export const BATCH_COOLDOWN_MS = 5000;

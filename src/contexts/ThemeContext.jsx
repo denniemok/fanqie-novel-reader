@@ -31,12 +31,8 @@ export function ThemeProvider({ children }) {
     setThemeState(resolveTheme(mode === 'system' ? null : mode));
   }, []);
 
-  const toggleTheme = useCallback(() => {
-    setTheme(theme === 'dark' ? 'light' : 'dark');
-  }, [theme, setTheme]);
-
   return (
-    <ThemeContext.Provider value={{ theme, themeMode, setTheme, toggleTheme }}>
+    <ThemeContext.Provider value={{ theme, themeMode, setTheme }}>
       {children}
     </ThemeContext.Provider>
   );
@@ -49,7 +45,6 @@ export function useTheme() {
       theme: resolveTheme(null),
       themeMode: 'system',
       setTheme: () => {},
-      toggleTheme: () => {},
     };
   }
   return ctx;

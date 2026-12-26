@@ -10,7 +10,7 @@ import { useToast } from '../../contexts/ToastContext';
 import { useDownloadManager } from '../../contexts/DownloadManager';
 import { useBookRefresh } from '../../hooks/book/useBookRefresh';
 import { buildCatalogUrl, buildDefaultDiscoverUrl, ROUTES } from '../../utils/navigation';
-import { getUncachedChaptersForBook } from '../../utils/export/startDownloadAllForBook';
+import { getUncachedChaptersForBook } from '../../utils/book/uncachedChapters';
 import { scrollPreservingUpdate } from '../../utils/scrollPreservingUpdate';
 import {
   getReadingHistory,
@@ -348,7 +348,7 @@ function BookshelfContent({ conversionMode = 'tw' }) {
       title: '刪除書籍',
       message: (
         <ModalText>
-          確定要刪除 <strong>{convertedName}</strong> 的所有本地資料嗎？此操作無法復原。
+          確定要刪除 <strong>{convertedName}</strong> 的所有本機資料嗎？此操作無法復原。
         </ModalText>
       ),
       confirmLabel: '刪除',
@@ -449,7 +449,7 @@ function BookshelfContent({ conversionMode = 'tw' }) {
         title: '刪除書籍',
         message: (
           <ModalText>
-            確定要刪除已選的 <strong>{ids.length}</strong> 本書籍的所有本地資料嗎？此操作無法復原。
+            確定要刪除已選的 <strong>{ids.length}</strong> 本書籍的所有本機資料嗎？此操作無法復原。
           </ModalText>
         ),
         confirmLabel: '刪除',
@@ -490,7 +490,7 @@ function BookshelfContent({ conversionMode = 'tw' }) {
       title: '刪除書籍',
       message: (
         <ModalText>
-          確定要刪除已選的 <strong>{ids.length}</strong> 本書籍的所有本地資料嗎？此操作無法復原。
+          確定要刪除已選的 <strong>{ids.length}</strong> 本書籍的所有本機資料嗎？此操作無法復原。
         </ModalText>
       ),
       confirmLabel: '刪除',
@@ -596,13 +596,13 @@ function BookshelfContent({ conversionMode = 'tw' }) {
           {reorderMode && canReorder && (
             <ReorderHint>
               {viewMode === 'grid'
-                ? '拖曳書籍頂部的握把以調整順序，完成後再次點擊「調序」退出'
-                : '拖曳書籍左側的握把以調整順序，完成後再次點擊「調序」退出'}
+                ? '拖曳書籍上方的握把以調整順序，完成後再次點選「調整順序」退出'
+                : '拖曳書籍左側的握把以調整順序，完成後再次點選「調整順序」退出'}
             </ReorderHint>
           )}
 
           {manageMode && !reorderMode && (
-            <ReorderHint>點擊書籍以選取，使用底部工具列進行管理，完成後再次點擊「管理」退出</ReorderHint>
+            <ReorderHint>點選書籍以選取，使用下方工具列進行管理，完成後再次點選「管理」退出</ReorderHint>
           )}
 
           <BookshelfBookList
