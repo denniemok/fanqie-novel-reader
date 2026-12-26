@@ -12,6 +12,7 @@ import ChapterCacheStatus from './ChapterCacheStatus';
 import PageBar from './PageBar';
 import ChapterSearchInput from './ChapterSearchInput';
 import { useChapterSearch } from '../../hooks/book/useChapterSearch';
+import { inkWash } from '../../utils/styled/inkWash';
 import { catalogDividerBottom, catalogPanelShell } from '../../utils/styled/retro';
 import {
   CHAPTERS_PER_PAGE,
@@ -33,6 +34,7 @@ const DisabledLinkSpan = styled.span`
 
 const CatalogPanel = styled.section`
   ${catalogPanelShell}
+  ${inkWash('wash-bamboo', { size: 'auto 420px', position: 'right top' })}
 `;
 
 const SearchArea = styled.div`

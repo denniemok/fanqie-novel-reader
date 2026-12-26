@@ -5,6 +5,7 @@ import SimpleTextModal from '../ui/SimpleTextModal';
 import { formatExpandedAbstract } from '../../utils/text/text';
 import { useConvertedText } from '../../hooks/useConvertedText';
 import { buildDiscoverUrl } from '../../utils/navigation';
+import { inkWash } from '../../utils/styled/inkWash';
 import { resolveBookDisplay } from '../../utils/book/bookInfo';
 import { useBookDisplayVariant } from '../../contexts/BookDisplayVariantContext';
 import BookCoverImg from './BookCoverImg';
@@ -23,6 +24,8 @@ const InfoWrapper = styled.div`
   -webkit-backdrop-filter: blur(14px);
   border: var(--retro-border-width) solid var(--border-color);
   border-radius: var(--border-radius);
+
+  &:not(.variant-compact) { ${inkWash('wash-mountain')} }
 
   @media (max-width: 480px) {
     padding: 20px 16px;
@@ -410,8 +413,6 @@ const ActionRow = styled.div`
   flex-wrap: wrap;
   gap: 8px;
 
-  ${PrimaryButton} { margin-right: 8px; }
-
   /* Phones: the read button fills what the icon-only tools leave. */
   @media (max-width: 480px) {
     gap: 6px;
@@ -419,9 +420,6 @@ const ActionRow = styled.div`
     ${PrimaryButton} {
       flex: 1;
       justify-content: center;
-      margin-right: 0;
-
-      svg { display: none; }
     }
   }
 

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams, Navigate, useNavigate } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { BookOpenText } from 'lucide-react';
 import CatalogChapterList from '../components/catalog/CatalogChapterList';
 import BookInfo from '../components/book/BookInfo';
 import Error from '../components/ui/Error';
@@ -89,8 +89,8 @@ function Catalog() {
   const readItemId = lastReadItemId || itemDataList[0]?.item_id;
   const readAction = readItemId ? (
     <PrimaryButton type="button" onClick={() => navigate(buildChapterUrl(readItemId, bookId))}>
+      <BookOpenText aria-hidden />
       {lastReadItemId ? '繼續閱讀' : '開始閱讀'}
-      <ArrowRight aria-hidden />
     </PrimaryButton>
   ) : null;
   const downloadingAll = isDownloadingAll(bookId);
