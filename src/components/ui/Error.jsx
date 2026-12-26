@@ -2,6 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import styled from 'styled-components';
 import { GrayButton } from './GrayButton';
+import StateArt from './StateArt';
 import { viewportHeight } from '../../utils/styled/viewport';
 
 const ErrorWrapper = styled.div`
@@ -36,6 +37,7 @@ function Error({ message, href = '/' }) {
   const navigate = useNavigate();
   return (
     <ErrorWrapper role="alert">
+      <StateArt name="error" />
       <ErrorText>{message}</ErrorText>
       <StyledHomeButton type="button" onClick={() => navigate(href)}>
         {getBackLabel(href)}

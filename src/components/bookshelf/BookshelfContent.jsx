@@ -39,6 +39,7 @@ import { maybeConvert } from '../../utils/text/zh-convert';
 import { resolveBookDisplay } from '../../utils/book/bookInfo';
 import { useBookDisplayVariant } from '../../contexts/BookDisplayVariantContext';
 import { useBookshelfSortMeta } from '../../hooks/bookshelf/useBookshelfSortMeta';
+import { useBookshelfProgress } from '../../hooks/bookshelf/useBookshelfProgress';
 import { useBookshelfSearchMeta, bookMatchesBookshelfSearch } from '../../hooks/bookshelf/useBookshelfSearchMeta';
 import { usePersistedBookFilters } from '../../hooks/usePersistedBookFilters';
 import { usePersistedListPrefs } from '../../hooks/usePersistedListPrefs';
@@ -165,6 +166,7 @@ function BookshelfContent({ conversionMode = 'tw' }) {
     () => bookIds.map((id) => bookDataVersions[id] || 0).join(','),
     [bookIds, bookDataVersions]
   );
+  const progressMap = useBookshelfProgress(readingHistory, bookDataVersions);
   const searchMetaMap = useBookshelfSearchMeta(bookIds, searchMetaRefreshKey);
 
   const getBookshelfFilterMeta = useCallback(
@@ -617,6 +619,7 @@ function BookshelfContent({ conversionMode = 'tw' }) {
             refreshingBookIds={refreshingBookIds}
             bookRefreshErrors={bookRefreshErrors}
             bookDataVersions={bookDataVersions}
+            progressMap={progressMap}
             renderTick={renderTick}
             onBookClick={goToCatalog}
             onToggleBookSelection={toggleBookSelection}

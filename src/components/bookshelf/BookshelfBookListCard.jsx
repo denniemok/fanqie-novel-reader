@@ -191,6 +191,7 @@ function BookshelfBookListCard({
   bulkRefreshing = false,
   refreshError,
   bookDataVersion = 0,
+  progress,
   showActions = false,
 }) {
   const {
@@ -276,6 +277,7 @@ function BookshelfBookListCard({
             bookInfo={bookInfo}
             conversionMode={conversionMode}
             variant="compact"
+            progress={progress}
           />
         </CardBody>
       </CardMainRow>

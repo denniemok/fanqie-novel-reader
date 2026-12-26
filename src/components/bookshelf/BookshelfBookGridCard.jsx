@@ -10,6 +10,7 @@ import { bookCardSurface, bookCardCoverZoom, bookCoverImage, coverMetaBadge, boo
 import { getCoverMetaEntries } from '../../utils/coverMetaLines';
 import { CardLoadingOverlay, CardActionButton } from '../book/CardActionButton';
 import BookCoverImg from '../book/BookCoverImg';
+import ReadingProgress from '../book/ReadingProgress';
 import BookRefreshError from '../book/BookRefreshError';
 import { BookQuickActions } from '../book/BookQuickActions';
 import {
@@ -220,6 +221,7 @@ function BookshelfBookGridCard({
   bulkRefreshing = false,
   refreshError,
   bookDataVersion = 0,
+  progress,
   showActions = false,
 }) {
   const {
@@ -265,7 +267,7 @@ function BookshelfBookGridCard({
   const convertedAuthor = useConvertedText(author, conversionMode);
   const convertedWordCount = useConvertedText(word_number, conversionMode);
   const convertedCategory = useConvertedText(category, conversionMode);
-  const chapter_count = bookInfo?.chapter_count ?? null;
+  const chapter_count = progress?.total ?? bookInfo?.chapter_count ?? null;
 
   const coverMetaLines = getCoverMetaEntries(sortBy, {
     score,
@@ -341,6 +343,8 @@ function BookshelfBookGridCard({
       <Info>
         <Title>{convertedName || bookId}</Title>
         <Author $empty={!convertedAuthor}>{convertedAuthor || '\u00A0'}</Author>
+        {/* No bar here: a full grid of them is too busy. */}
+        <ReadingProgress progress={progress} showBar={false} />
       </Info>
       {showItemActions && (
         <GridActionFooter {...cardActionBarHandlers}>

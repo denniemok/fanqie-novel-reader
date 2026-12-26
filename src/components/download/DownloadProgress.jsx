@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import styled from 'styled-components';
-import { Loader2, Download as DownloadIcon, CheckCircle2, CirclePause } from 'lucide-react';
+import { Loader2, CheckCircle2, CirclePause } from 'lucide-react';
 import { useDownloadManager } from '../../contexts/DownloadManager';
 import { useToast } from '../../contexts/ToastContext';
 import { detailCache } from '../../utils/cache';
@@ -13,6 +13,7 @@ import { useBookDisplayVariant } from '../../contexts/BookDisplayVariantContext'
 import { useConvertedText } from '../../hooks/useConvertedText';
 import { CardSpinningIcon } from '../book/CardActionButton';
 import { GrayButton } from '../ui/GrayButton';
+import StateArt from '../ui/StateArt';
 import { SectionTitle } from '../../utils/styled/sections';
 
 const Section = styled.section`
@@ -40,11 +41,6 @@ const IdleCard = styled(StatusCard)`
   text-align: center;
   padding: 28px 20px;
   color: var(--text-color-secondary);
-
-  svg {
-    color: var(--text-color-secondary);
-    opacity: 0.7;
-  }
 `;
 
 const BookRow = styled.div`
@@ -238,7 +234,7 @@ function DownloadProgress({ conversionMode = 'tw' }) {
       <Section>
         <SectionTitle>下載狀態</SectionTitle>
         <IdleCard>
-          <DownloadIcon size={32} strokeWidth={2} aria-hidden />
+          <StateArt name="download" />
           <StatusLine>目前沒有正在下載的書籍喔</StatusLine>
         </IdleCard>
       </Section>
