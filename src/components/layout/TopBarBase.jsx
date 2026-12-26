@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import styled from 'styled-components';
 import SettingsButton from '../settings/SettingsButton';
 import ActionBar from './ActionBar';
-import BrandSeal from '../ui/BrandSeal';
 import { ROUTES } from '../../utils/navigation';
 
 const TopBarWrapper = styled.div`
@@ -62,6 +61,12 @@ const SiteTitle = styled(Link)`
   }
 `;
 
+const SiteIcon = styled.img`
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+`;
+
 const TitleSep = styled.span`
   width: 1px;
   height: 14px;
@@ -86,7 +91,7 @@ function TopBarBase({ pageTitle, children }) {
   return (
     <TopBarWrapper>
       <TitleGroup>
-        <SiteTitle to={ROUTES.home}><BrandSeal aria-hidden>番</BrandSeal>番閱</SiteTitle>
+        <SiteTitle to={ROUTES.home}><SiteIcon src="/icon_192.png?v=2" alt="" />番閱</SiteTitle>
         {pageTitle && (
           <>
             <TitleSep aria-hidden />
