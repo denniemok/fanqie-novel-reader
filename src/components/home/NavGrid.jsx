@@ -133,9 +133,9 @@ const UtilityButton = styled.button`${utilityItem}`;
 const UtilityLink = styled.a`${utilityItem}`;
 
 const QUICK_ITEMS = [
-  { key: 'bookshelf', art: 'shelf', artWidth: 98, title: '書架', desc: '閱讀歷史與收藏', to: () => ROUTES.bookshelf },
-  { key: 'discover', art: 'search', artWidth: 88, title: '找書', desc: '開始一段新閱讀', to: buildDefaultDiscoverUrl },
-  { key: 'download', art: 'download', artWidth: 98, title: '下載', desc: '離線閱讀與管理', to: () => ROUTES.download },
+  { key: 'bookshelf', art: 'entry-shelf', artWidth: 52, title: '書架', desc: '閱讀歷史與收藏', to: () => ROUTES.bookshelf },
+  { key: 'discover', art: 'entry-search', artWidth: 86, title: '找書', desc: '開始一段新閱讀', to: buildDefaultDiscoverUrl },
+  { key: 'download', art: 'entry-download', artWidth: 90, title: '下載', desc: '離線閱讀與管理', to: () => ROUTES.download },
 ];
 
 /** Main destinations, then tools. `children` go between the two groups. */
