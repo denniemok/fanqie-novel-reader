@@ -31,6 +31,8 @@ export const UI_FONT_MODE_KEY = 'uiFontMode';
 export const TEXT_BRIGHTNESS_KEY = 'textBrightness';
 export const READER_BACKGROUND_KEY = 'readerBackground';
 export const READER_INDENT_KEY = 'readerIndent';
+export const READER_LINE_HEIGHT_KEY = 'readerLineHeight';
+export const READING_POSITIONS_KEY = 'readingPositions';
 export const READER_CUSTOM_BG_KEY = 'readerCustomBg';
 export const READER_CUSTOM_TEXT_KEY = 'readerCustomText';
 export const TRADITIONAL_CHINESE_KEY = 'traditionalChinese';
@@ -74,6 +76,16 @@ export const READER_BACKGROUND_OPTIONS = [
   { value: '#0a0a0a', label: '深黑', textColor: '#bfbab2' },
   { value: READER_BACKGROUND_CUSTOM, label: '自訂' },
 ];
+
+/** Reader line heights: { value: CSS line-height (persisted), label } */
+export const LINE_HEIGHT_OPTIONS = [
+  { value: '1.6', label: '緊密' },
+  { value: '1.8', label: '適中' },
+  { value: '2', label: '標準' },
+  { value: '2.3', label: '寬鬆' },
+  { value: '2.6', label: '特寬' },
+];
+export const LINE_HEIGHT_DEFAULT = '2';
 
 /** Chinese conversion modes: { value, label } */
 export const ZH_CONVERSION_OPTIONS = [

@@ -5,12 +5,16 @@ import ChapterTopBar from '../components/chapter/ChapterTopBar';
 import BottomBar from '../components/chapter/BottomBar';
 import Reader from '../components/chapter/Reader';
 import ReaderControlsPanel from '../components/chapter/ReaderControlsPanel';
+import ChapterTocDrawer from '../components/chapter/ChapterTocDrawer';
 import Error from '../components/ui/Error';
 import Loading from '../components/ui/Loading';
 import PageWrapper from '../components/layout/PageWrapper';
 import { useConversionMode } from '../hooks/useConversionMode';
-import { useFontSize, useFontFamily, useTextBrightness, useReaderIndent, useReaderBackground } from '../hooks/useTextSettings';
+import { useFontSize, useFontFamily, useTextBrightness, useLineHeight, useReaderIndent, useReaderBackground } from '../hooks/useTextSettings';
 import { useChapterLoader } from '../hooks/book/useChapterLoader';
+import { useReadingPosition } from '../hooks/book/useReadingPosition';
+import { useNextChapterPreload } from '../hooks/book/useNextChapterPreload';
+import { useChapterArrowKeys } from '../hooks/book/useChapterArrowKeys';
 import { useChapterChromeHeights } from '../hooks/useChapterChromeHeights';
 import { buildCatalogUrl, ROUTES } from '../utils/navigation';
 
@@ -49,6 +53,7 @@ function Chapter() {
   const [fontSize, handleFontSizeChange] = useFontSize();
   const [fontFamily, handleFontFamilyChange] = useFontFamily();
   const [textBrightness, handleTextBrightnessChange] = useTextBrightness();
+  const [lineHeight, handleLineHeightChange] = useLineHeight();
   const [indent, toggleIndent] = useReaderIndent();
   const {
     readerBackground,
@@ -63,6 +68,8 @@ function Chapter() {
   } = useReaderBackground();
   const [conversionMode] = useConversionMode();
   const [readerControlsOpen, setReaderControlsOpen] = useState(false);
+  const [tocOpen, setTocOpen] = useState(false);
+  const closeToc = useCallback(() => setTocOpen(false), []);
   const readerPaneRef = useRef(null);
   const chapterFrameRef = useRef(null);
   const chapterHeadingRef = useRef(null);
@@ -98,8 +105,16 @@ function Chapter() {
     readerPaneRef.current?.scrollTo(0, 0);
   }, [itemId]);
 
+  // False for the render between a chapter switch and its data, which still shows the old text.
+  const ready = chapterData?.item_id === itemId;
+  const { pre_item_id: prevItemId, next_item_id: nextItemId } = (ready && chapterData.novel_data) || {};
+  useReadingPosition({ paneRef: readerPaneRef, bookId, itemId, ready });
+  useNextChapterPreload({ paneRef: readerPaneRef, bookId, nextItemId, ready });
+  useChapterArrowKeys({ bookId, prevItemId, nextItemId, disabled: readerControlsOpen || tocOpen });
+
   useEffect(() => {
     setReaderControlsOpen(false);
+    setTocOpen(false);
   }, [itemId]);
 
   if (!itemId) {
@@ -134,8 +149,18 @@ function Chapter() {
                 conversionMode={conversionMode}
                 readerControlsOpen={readerControlsOpen}
                 onReaderControlsToggle={() => setReaderControlsOpen((open) => !open)}
+                onTocOpen={bookInfo?.item_data_list?.length ? () => setTocOpen(true) : undefined}
                 showChapterTitle={chapterTitleInBar}
               />
+              {tocOpen && (
+                <ChapterTocDrawer
+                  bookId={bookId}
+                  itemId={itemId}
+                  itemDataList={bookInfo.item_data_list}
+                  conversionMode={conversionMode}
+                  onClose={closeToc}
+                />
+              )}
               <ReaderControlsPanel
                 open={readerControlsOpen}
                 onClose={() => setReaderControlsOpen(false)}
@@ -146,6 +171,8 @@ function Chapter() {
                 onFontFamilyChange={handleFontFamilyChange}
                 textBrightness={textBrightness}
                 onTextBrightnessChange={handleTextBrightnessChange}
+                lineHeight={lineHeight}
+                onLineHeightChange={handleLineHeightChange}
                 indent={indent}
                 onIndentToggle={toggleIndent}
                 readerBackground={readerBackground}
@@ -163,6 +190,7 @@ function Chapter() {
                   fontFamily={fontFamily}
                   textBrightness={textBrightness}
                   indent={indent}
+                  lineHeight={lineHeight}
                   readerTextColor={readerTextColor}
                   conversionMode={conversionMode}
                   headingRef={chapterHeadingRef}

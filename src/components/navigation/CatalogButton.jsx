@@ -5,11 +5,12 @@ import { buildCatalogUrl } from '../../utils/navigation';
 
 export const CATALOG_BUTTON_TITLE = '返回目錄';
 
-function CatalogButton({ bookId, title = CATALOG_BUTTON_TITLE }) {
+/** Opens the catalog page, or calls `onClick` instead when given (the reader's drawer). */
+function CatalogButton({ bookId, title = CATALOG_BUTTON_TITLE, onClick }) {
   const navigate = useNavigate();
   if (!bookId) return null;
   return (
-    <IconButton type="button" title={title} onClick={() => navigate(buildCatalogUrl(bookId))}>
+    <IconButton type="button" title={title} onClick={onClick ?? (() => navigate(buildCatalogUrl(bookId)))}>
       <List size={20} strokeWidth={2.5} />
     </IconButton>
   );

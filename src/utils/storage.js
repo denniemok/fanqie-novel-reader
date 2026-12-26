@@ -32,6 +32,10 @@ import {
   TEXT_BRIGHTNESS_DEFAULT,
   READER_BACKGROUND_KEY,
   READER_INDENT_KEY,
+  READER_LINE_HEIGHT_KEY,
+  LINE_HEIGHT_OPTIONS,
+  LINE_HEIGHT_DEFAULT,
+  READING_POSITIONS_KEY,
   READER_CUSTOM_BG_KEY,
   READER_CUSTOM_TEXT_KEY,
   READER_CUSTOM_BG_DEFAULT,
@@ -310,6 +314,7 @@ export async function reorderReadingHistory(fromIndex, toIndex) {
 const FONT_FAMILY_VALUES = CHINESE_FONTS.map((font) => font.value);
 // Legacy 'brand' values are no longer listed, so they fall back to the 思源宋體 default.
 const UI_FONT_MODE_VALUES = [UI_FONT_MODE_FOLLOW, ...FONT_FAMILY_VALUES];
+const LINE_HEIGHT_VALUES = LINE_HEIGHT_OPTIONS.map((option) => option.value);
 const FONT_SIZE_RANGE = { min: FONT_SIZE_MIN, max: FONT_SIZE_MAX, fallback: FONT_SIZE_DEFAULT };
 const TEXT_BRIGHTNESS_RANGE = {
   min: TEXT_BRIGHTNESS_MIN,
@@ -370,6 +375,36 @@ export function getReaderIndent() {
 
 export function setReaderIndent(enabled) {
   return writeStoredBool(READER_INDENT_KEY, enabled);
+}
+
+export function getLineHeight() {
+  return readStoredChoice(READER_LINE_HEIGHT_KEY, LINE_HEIGHT_VALUES, LINE_HEIGHT_DEFAULT);
+}
+
+export function setLineHeight(value) {
+  return writeStoredChoice(READER_LINE_HEIGHT_KEY, value, LINE_HEIGHT_VALUES);
+}
+
+// Kept in localStorage, apart from the reading history, because it is written while
+// scrolling and must also be saved synchronously as the page closes.
+const READING_POSITIONS_MAX = 200;
+
+/** Stored as [bookId, { itemId, index, offset }] pairs, most recently read first. */
+function getReadingPositions() {
+  const stored = safeGetJSON(READING_POSITIONS_KEY);
+  return Array.isArray(stored) ? stored.filter(Array.isArray) : [];
+}
+
+export function getReadingPosition(bookId) {
+  return getReadingPositions().find(([id]) => id === bookId)?.[1] ?? null;
+}
+
+export function setReadingPosition(bookId, position) {
+  const others = getReadingPositions().filter(([id]) => id !== bookId);
+  return safeSetJSON(
+    READING_POSITIONS_KEY,
+    [[bookId, position], ...others].slice(0, READING_POSITIONS_MAX),
+  );
 }
 
 export function getReaderCustomColors() {

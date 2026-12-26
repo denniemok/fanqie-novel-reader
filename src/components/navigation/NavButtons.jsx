@@ -10,13 +10,13 @@ export const NAV_BUTTON_COMPONENTS = [
   DiscoverButton,
 ];
 
-function NavButtons({ variant = 'default', bookId, lastReadItemId }) {
+function NavButtons({ variant = 'default', bookId, lastReadItemId, onCatalogClick }) {
   if (variant === 'chapter') {
     return (
       <>
         <HomeButton />
         <BookshelfButton />
-        {bookId && <CatalogButton bookId={bookId} />}
+        {bookId && <CatalogButton bookId={bookId} title="目錄" onClick={onCatalogClick} />}
       </>
     );
   }

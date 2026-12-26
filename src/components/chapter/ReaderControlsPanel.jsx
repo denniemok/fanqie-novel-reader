@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import styled from 'styled-components';
-import { Minus, Plus, Sun, Moon, Type, Palette, ListIndentIncrease, RefreshCw } from 'lucide-react';
+import { Minus, Plus, Sun, Moon, Type, Palette, ListIndentIncrease, RefreshCw, UnfoldVertical } from 'lucide-react';
 import { ModalOverlay } from '../ui/ModalBase';
 import { IconButton } from '../ui/IconButton';
 import IconDropdown from '../ui/IconDropdown';
@@ -12,6 +12,7 @@ import {
   TEXT_BRIGHTNESS_MIN,
   TEXT_BRIGHTNESS_MAX,
   CHINESE_FONTS,
+  LINE_HEIGHT_OPTIONS,
   READER_BACKGROUND_OPTIONS,
   READER_BACKGROUND_CUSTOM,
 } from '../../utils/constants';
@@ -124,7 +125,7 @@ const ColorInput = styled.input`
 `;
 
 /**
- * Reader settings popover (font size, font, indent, brightness, background, refresh),
+ * Reader settings popover (font size, font, line height, indent, brightness, background, refresh),
  * portaled to document.body and toggled from ChapterTopBar's settings button.
  * Each control renders only when its change handler is passed. Values and handlers
  * come from the useTextSettings hooks via the Chapter page.
@@ -139,6 +140,8 @@ function ReaderControlsPanel({
   onFontFamilyChange,
   textBrightness,
   onTextBrightnessChange,
+  lineHeight,
+  onLineHeightChange,
   indent = false,
   onIndentToggle,
   readerBackground,
@@ -191,6 +194,17 @@ function ReaderControlsPanel({
               options={filterAvailableFonts(CHINESE_FONTS)}
               value={fontFamily}
               onChange={onFontFamilyChange}
+              menuPlacement="left"
+            />
+          )}
+          {onLineHeightChange && (
+            <IconDropdown
+              icon={<UnfoldVertical size={20} strokeWidth={2.5} />}
+              title="行距"
+              ariaLabel="選擇行距"
+              options={LINE_HEIGHT_OPTIONS}
+              value={lineHeight}
+              onChange={onLineHeightChange}
               menuPlacement="left"
             />
           )}

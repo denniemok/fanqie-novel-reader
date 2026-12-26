@@ -11,6 +11,8 @@ import {
   setReaderBackground,
   getReaderIndent,
   setReaderIndent,
+  getLineHeight,
+  setLineHeight,
   getReaderCustomColors,
   setReaderCustomColors,
 } from '../utils/storage';
@@ -61,6 +63,17 @@ export function useFontFamily() {
   };
 
   return [fontFamily, handleFontFamilyChange];
+}
+
+export function useLineHeight() {
+  const [lineHeight, setLineHeightState] = useState(getLineHeight);
+
+  const handleLineHeightChange = (value) => {
+    setLineHeight(value);
+    setLineHeightState(value);
+  };
+
+  return [lineHeight, handleLineHeightChange];
 }
 
 export function useReaderIndent() {

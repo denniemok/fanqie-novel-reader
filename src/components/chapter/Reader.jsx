@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import styled from 'styled-components';
 import { maybeConvert } from '../../utils/text/zh-convert';
-import { FONT_SIZE_DEFAULT, TEXT_BRIGHTNESS_DEFAULT } from '../../utils/constants';
+import { FONT_SIZE_DEFAULT, LINE_HEIGHT_DEFAULT, TEXT_BRIGHTNESS_DEFAULT } from '../../utils/constants';
 import { loadWebFont } from '../../utils/fontLoader';
 
 const DEFAULT_READER_FONT = "'Noto Serif TC', 'Noto Serif SC', sans-serif";
@@ -22,7 +22,7 @@ const ReaderWrapper = styled.article`
   p {
     margin: 0 0 1em;
     font-weight: 400;
-    line-height: 2;
+    line-height: ${(p) => p.$lineHeight};
     font-size: ${(p) => p.$fontSize ?? FONT_SIZE_DEFAULT}px;
     color: var(--reader-ink);
     text-align: justify;
@@ -69,6 +69,7 @@ function Reader({
   fontFamily = DEFAULT_READER_FONT,
   textBrightness = TEXT_BRIGHTNESS_DEFAULT,
   indent = false,
+  lineHeight = LINE_HEIGHT_DEFAULT,
   readerTextColor,
   conversionMode = 'tw',
   headingRef,
@@ -97,6 +98,7 @@ function Reader({
       $fontFamily={fontFamily}
       $textBrightness={textBrightness}
       $indent={indent}
+      $lineHeight={lineHeight}
       $textColor={readerTextColor}
     >
       {title && (

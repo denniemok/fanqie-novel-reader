@@ -151,6 +151,7 @@ function ChapterTopBar({
   conversionMode = 'tw',
   readerControlsOpen,
   onReaderControlsToggle,
+  onTocOpen,
   showChapterTitle = true,
 }) {
   const { variant } = useBookDisplayVariant();
@@ -206,7 +207,7 @@ function ChapterTopBar({
             </PinnedEndGroup>
           )}
         >
-          <NavButtons variant="chapter" bookId={bookId} />
+          <NavButtons variant="chapter" bookId={bookId} onCatalogClick={onTocOpen} />
         </ActionBar>
       </InfoRow>
       {progress != null && (

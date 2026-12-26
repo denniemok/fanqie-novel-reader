@@ -42,13 +42,13 @@ export function useChapterLoader(itemId, bookId) {
           const mergedBookInfo = bookLoad.merged;
           const novelData = buildNovelDataFromDirectory(itemId, bookId, mergedBookInfo.item_data_list);
           return {
-            chapterData: { ...contentData, novel_data: novelData },
+            chapterData: { ...contentData, item_id: itemId, novel_data: novelData },
             bookInfo: mergedBookInfo,
             partialLoadMessage: bookLoad.partialLoadMessage,
           };
         })
       : fetchItem(itemId, { forceRefresh, signal: effectiveSignal }).then((response) => ({
-          chapterData: response,
+          chapterData: { ...response, item_id: itemId },
           bookInfo: null,
         }));
 
