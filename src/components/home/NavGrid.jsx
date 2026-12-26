@@ -1,9 +1,8 @@
 import { useNavigate } from 'react-router-dom';
 import styled, { css } from 'styled-components';
-import { Archive, ArrowUpRight, FileText, Github, Megaphone, MessageCircleWarning, Activity } from 'lucide-react';
+import { Archive, ArrowUpRight, BookOpen, Compass, Download, FileText, Github, Megaphone, MessageCircleWarning, Activity } from 'lucide-react';
 import { GITHUB_ISSUES_URL, GITHUB_REPO_URL } from '../../utils/constants';
 import { ROUTES, buildDefaultDiscoverUrl } from '../../utils/navigation';
-import InkArt from '../ui/InkArt';
 import { SectionTitle } from '../../utils/styled/sections';
 
 const Section = styled.section`
@@ -33,25 +32,12 @@ const surface = css`
   -webkit-backdrop-filter: blur(16px);
 `;
 
-const EntryArt = styled(InkArt)`
-  flex-shrink: 0;
-  width: ${(p) => p.$width}px;
-  height: auto;
-  margin: 0;
-  transition: transform 0.35s var(--ease-out);
-
-  @media (max-width: 720px) { width: ${(p) => p.$width * 0.76}px; }
-`;
-
-/* Text on the left, illustration resting on the card's lower right; stacked on phones. */
 const QuickButton = styled.button`
   ${surface}
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 108px;
-  padding: 18px 20px 18px;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
   border-radius: var(--border-radius);
   color: var(--text-color);
   text-align: left;
@@ -59,25 +45,22 @@ const QuickButton = styled.button`
   cursor: pointer;
   transition: var(--transition-default);
 
-  .text { align-self: flex-start; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-  strong { font-family: var(--display-font-family); font-size: 18px; font-weight: 600; letter-spacing: 0.12em; line-height: 1.4; white-space: nowrap; }
-  span.desc { color: var(--text-color-secondary); font-size: 12px; letter-spacing: 0.04em; line-height: 1.5; }
+  .icon { display: flex; flex-shrink: 0; color: var(--accent-color); }
+  svg { width: 22px; height: 22px; }
+  .text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  strong { font-family: var(--display-font-family); font-size: 17px; font-weight: 600; letter-spacing: 0.1em; line-height: 1.4; white-space: nowrap; }
+  span.desc { color: var(--text-color-secondary); font-size: 12px; letter-spacing: 0.04em; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   @media (hover: hover) {
     &:hover { background-color: var(--surface-raised); border-color: var(--border-strong); }
-    &:hover ${EntryArt} { transform: translateY(-3px); }
   }
   &:active { transform: scale(0.985); }
 
   @media (max-width: 480px) {
-    flex-direction: column-reverse;
-    align-items: center;
-    justify-content: flex-start;
     gap: 10px;
-    min-height: 0;
-    padding: 14px 8px 12px;
-    .text { align-self: center; }
-    strong { font-size: 15px; letter-spacing: 0.1em; padding-left: 0.1em; }
+    padding: 14px 12px;
+    svg { width: 18px; height: 18px; }
+    strong { font-size: 15px; letter-spacing: 0.06em; }
     span.desc { display: none; }
   }
 `;
@@ -133,9 +116,9 @@ const UtilityButton = styled.button`${utilityItem}`;
 const UtilityLink = styled.a`${utilityItem}`;
 
 const QUICK_ITEMS = [
-  { key: 'bookshelf', art: 'entry-shelf', artWidth: 52, title: '書架', desc: '閱讀歷史與收藏', to: () => ROUTES.bookshelf },
-  { key: 'discover', art: 'entry-search', artWidth: 86, title: '找書', desc: '開始一段新閱讀', to: buildDefaultDiscoverUrl },
-  { key: 'download', art: 'entry-download', artWidth: 90, title: '下載', desc: '離線閱讀與管理', to: () => ROUTES.download },
+  { key: 'bookshelf', Icon: BookOpen, title: '書架', desc: '閱讀歷史與收藏', to: () => ROUTES.bookshelf },
+  { key: 'discover', Icon: Compass, title: '找書', desc: '開始一段新閱讀', to: buildDefaultDiscoverUrl },
+  { key: 'download', Icon: Download, title: '下載', desc: '離線閱讀與管理', to: () => ROUTES.download },
 ];
 
 /** Main destinations, then tools. `children` go between the two groups. */
@@ -145,13 +128,13 @@ function NavGrid({ children }) {
     <>
       <Section $delay={0.18} $gap={16} aria-label="常用功能">
         <QuickGrid>
-          {QUICK_ITEMS.map(({ key, art, artWidth, title, desc, to }) => (
+          {QUICK_ITEMS.map(({ key, Icon, title, desc, to }) => (
             <QuickButton key={key} type="button" onClick={() => navigate(to())}>
+              <span className="icon"><Icon aria-hidden /></span>
               <span className="text">
                 <strong>{title}</strong>
                 <span className="desc">{desc}</span>
               </span>
-              <EntryArt name={art} $width={artWidth} />
             </QuickButton>
           ))}
         </QuickGrid>

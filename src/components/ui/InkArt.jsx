@@ -10,13 +10,11 @@ const Image = styled.img`
 `;
 
 /**
- * Decorative ink illustration; the text beside it carries the meaning. Sized for an empty
- * page by default, and styleable for other uses.
- * `name`: file in public/art, one of 'shelf', 'search', 'download' or 'error' for pages,
- * or 'entry-shelf', 'entry-search' or 'entry-download' for the home buttons.
+ * Decorative ink illustration; the text beside it carries the meaning. Sized for an empty page.
+ * `name`: file in public/art, one of 'shelf', 'search', 'download' or 'error'.
  */
-function InkArt({ name, className }) {
-  return <Image className={className} src={`/art/${name}.webp`} alt="" draggable={false} />;
+function InkArt({ name }) {
+  return <Image src={`/art/${name}.webp`} alt="" draggable={false} />;
 }
 
 export default InkArt;
