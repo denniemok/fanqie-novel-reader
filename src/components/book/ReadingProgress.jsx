@@ -22,17 +22,37 @@ const Fill = styled.span`
   background: var(--accent-color);
 `;
 
+/* Dark track so the bar reads on any cover art; the parent must be positioned. */
+const CoverTrack = styled(Track)`
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: rgba(20, 18, 16, 0.55);
+`;
+
+export function formatProgress({ order, total }) {
+  return `${order} / ${total} 章`;
+}
+
+function ProgressFill({ progress }) {
+  return <Fill style={{ width: `${(progress.order / progress.total) * 100}%` }} />;
+}
+
+/** Bar along the bottom edge of a cover, for cards that print the numbers elsewhere. */
+export function CoverProgress({ progress }) {
+  if (!progress) return null;
+  return <CoverTrack aria-hidden="true"><ProgressFill progress={progress} /></CoverTrack>;
+}
+
 /** "9 / 209 章" with a thin bar. `progress` comes from getReadingProgress; renders nothing without it. */
-function ReadingProgress({ progress, showBar = true }) {
+function ReadingProgress({ progress }) {
   if (!progress) return null;
   return (
     <Wrapper>
-      <span>{progress.order} / {progress.total} 章</span>
-      {showBar && (
-        <Track aria-hidden="true">
-          <Fill style={{ width: `${(progress.order / progress.total) * 100}%` }} />
-        </Track>
-      )}
+      <span>{formatProgress(progress)}</span>
+      <Track aria-hidden="true"><ProgressFill progress={progress} /></Track>
     </Wrapper>
   );
 }

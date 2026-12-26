@@ -8,7 +8,7 @@ import { buildDiscoverUrl } from '../../utils/navigation';
 import { resolveBookDisplay } from '../../utils/book/bookInfo';
 import { useBookDisplayVariant } from '../../contexts/BookDisplayVariantContext';
 import BookCoverImg from './BookCoverImg';
-import ReadingProgress from './ReadingProgress';
+import { CoverProgress, formatProgress } from './ReadingProgress';
 import { PrimaryButton } from '../ui/PrimaryButton';
 import { HorizontalScrollArea, HorizontalScrollInner } from '../ui/HorizontalScrollArea';
 
@@ -80,8 +80,6 @@ const CoverWrapper = styled.div`
     width: 116px;
     height: 155px;
     object-fit: cover;
-    border-radius: var(--border-radius-xs);
-    box-shadow: var(--cover-shadow);
     background-color: var(--cover-bg);
     display: block;
   }
@@ -120,6 +118,13 @@ const CoverWrapper = styled.div`
       }
     }
   }
+`;
+
+const CoverFrame = styled.div`
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--border-radius-xs);
+  box-shadow: var(--cover-shadow);
 `;
 
 const CoverMeta = styled.div`
@@ -425,7 +430,7 @@ const ActionRow = styled.div`
  * through zh conversion. Used full-size on Catalog and Comments, and as
  * `variant="compact"` inside the bookshelf and discover list cards.
  * `variant`: undefined (full card), 'card' (smaller cover) or 'compact' (no frame, one-line clamps).
- * `progress`: optional reading progress (see getReadingProgress), shown under the meta tags.
+ * `progress`: optional reading progress (see getReadingProgress), shown on the cover in place of the chapter count.
  * `action`: optional buttons rendered as a full-width row under the info; ignored when compact.
  */
 function BookInfo({ bookInfo, conversionMode = 'tw', variant, action, progress, showChapterCount = true }) {
@@ -437,8 +442,8 @@ function BookInfo({ bookInfo, conversionMode = 'tw', variant, action, progress, 
   const bookInfoData = bookInfo?.book_info || bookInfo || {};
   const { book_name, thumb_url, fallback_thumb_url } = resolveBookDisplay(bookInfoData, displayVariant);
   const { author, abstract, tags, score, category, sub_info, word_number, creation_status, last_publish_time } = bookInfoData;
-  // The directory behind `progress` is the real list; the detail's own count can lag behind it.
-  const chapter_count = progress?.total ?? bookInfo?.chapter_count ?? null;
+  const chapter_count = bookInfo?.chapter_count ?? null;
+  const chapterLabel = progress ? formatProgress(progress) : chapter_count && `共 ${chapter_count} 章節`;
 
   const convertedAbstract = useConvertedText(abstract, conversionMode);
   const convertedBookName = useConvertedText(book_name, conversionMode);
@@ -468,15 +473,18 @@ function BookInfo({ bookInfo, conversionMode = 'tw', variant, action, progress, 
     <InfoWrapper className={wrapperClass}>
       {thumb_url && (
           <CoverWrapper>
-          <BookCoverImg
-            url={thumb_url}
-            fallbackUrl={fallback_thumb_url}
-            Placeholder={CoverPlaceholder}
-            alt="書籍封面"
-            width="128"
-            height="128"
-          />
-          {showChapterCount && chapter_count ? <CoverMeta>共 {chapter_count} 章節</CoverMeta> : null}
+          <CoverFrame>
+            <BookCoverImg
+              url={thumb_url}
+              fallbackUrl={fallback_thumb_url}
+              Placeholder={CoverPlaceholder}
+              alt="書籍封面"
+              width="128"
+              height="128"
+            />
+            <CoverProgress progress={progress} />
+          </CoverFrame>
+          {showChapterCount && chapterLabel ? <CoverMeta>{chapterLabel}</CoverMeta> : null}
         </CoverWrapper>
       )}
       <TextBlock>
@@ -516,8 +524,8 @@ function BookInfo({ bookInfo, conversionMode = 'tw', variant, action, progress, 
         </Abstract>
         <HorizontalScrollArea as={MetaRow} {...scrollCaptureProps}>
           {/* Chapter count normally sits under the cover; fall back to a meta tag when there is no cover. */}
-          {showChapterCount && !thumb_url && chapter_count ? (
-            <MetaTag className="meta-chapters">共 {chapter_count} 章節</MetaTag>
+          {showChapterCount && !thumb_url && chapterLabel ? (
+            <MetaTag className="meta-chapters">{chapterLabel}</MetaTag>
           ) : null}
           {score && (
             <MetaTag className="meta-score">評分 {score}</MetaTag>
@@ -528,7 +536,6 @@ function BookInfo({ bookInfo, conversionMode = 'tw', variant, action, progress, 
           {creation_status && <MetaTag className="meta-creation-status">{convertedCreationStatus}</MetaTag>}
           {last_publish_time && <MetaTag className="meta-publish-time">更新 {last_publish_time}</MetaTag>}
         </HorizontalScrollArea>
-        <ReadingProgress progress={progress} />
       </TextBlock>
       {hasAction && <ActionRow>{action}</ActionRow>}
       {!isCompact && showFullAbstract && (

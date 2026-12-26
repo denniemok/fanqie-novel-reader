@@ -10,7 +10,7 @@ import { bookCardSurface, bookCardCoverZoom, bookCoverImage, coverMetaBadge, boo
 import { getCoverMetaEntries } from '../../utils/coverMetaLines';
 import { CardLoadingOverlay, CardActionButton } from '../book/CardActionButton';
 import BookCoverImg from '../book/BookCoverImg';
-import ReadingProgress from '../book/ReadingProgress';
+import { CoverProgress, formatProgress } from '../book/ReadingProgress';
 import BookRefreshError from '../book/BookRefreshError';
 import { BookQuickActions } from '../book/BookQuickActions';
 import {
@@ -152,8 +152,24 @@ const Title = styled.div`
   ${bookCardTitle}
 `;
 
+/* Progress shares the author's line, so cards with and without it stay the same height. */
+const AuthorRow = styled.div`
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+`;
+
+const ProgressText = styled.span`
+  flex-shrink: 0;
+  color: var(--text-color-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+`;
+
 const Author = styled.div`
   ${bookCardAuthor}
+  min-width: 0;
   opacity: ${(p) => (p.$empty ? 0 : 1)};
 `;
 
@@ -333,6 +349,7 @@ function BookshelfBookGridCard({
           alt="書籍封面"
         />
         {coverOverlayBottom}
+        <CoverProgress progress={progress} />
         {selectionMode && (
           <SelectionBadge $selected={isSelected} aria-hidden>
             <Check />
@@ -342,9 +359,10 @@ function BookshelfBookGridCard({
 
       <Info>
         <Title>{convertedName || bookId}</Title>
-        <Author $empty={!convertedAuthor}>{convertedAuthor || '\u00A0'}</Author>
-        {/* No bar here: a full grid of them is too busy. */}
-        <ReadingProgress progress={progress} showBar={false} />
+        <AuthorRow>
+          <Author $empty={!convertedAuthor}>{convertedAuthor || '\u00A0'}</Author>
+          {progress && <ProgressText>{formatProgress(progress)}</ProgressText>}
+        </AuthorRow>
       </Info>
       {showItemActions && (
         <GridActionFooter {...cardActionBarHandlers}>
