@@ -43,6 +43,8 @@ export function resolveBookDisplay(bookInfo, variant = 'new', bookId = null) {
   };
 }
 
+const RECENT_UPDATE_MS = 7 * 24 * 60 * 60 * 1000;
+
 function normalizeBookMetaFields(bookInfo) {
   return {
     book_name: bookInfo.book_name || null,
@@ -57,6 +59,8 @@ function normalizeBookMetaFields(bookInfo) {
     sub_info: bookInfo.sub_info || null,
     word_number: formatWordNumber(bookInfo.word_number),
     last_publish_time: formatTimestamp(bookInfo.last_publish_time),
+    updated_recently: Date.now() - Number(bookInfo.last_publish_time) * 1000 < RECENT_UPDATE_MS,
+    is_completed: bookInfo.creation_status === '0',
     creation_status: (bookInfo.creation_status === '0') ? '已完結' : (bookInfo.creation_status ? '連載中' : null),
     content_chapter_number: (bookInfo.content_chapter_number === '0') ? null : (bookInfo.content_chapter_number || null),
   };

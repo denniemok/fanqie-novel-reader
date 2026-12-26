@@ -362,7 +362,8 @@ const MetaTag = styled.span`
 
   @media (max-width: 480px) { padding: 3px 7px; }
 
-  &.meta-score {
+  /* Worth noticing: score, finished, updated this week. */
+  &.accent {
     color: var(--accent-color);
     background: var(--accent-soft);
     font-weight: 500;
@@ -412,7 +413,7 @@ function BookInfo({ bookInfo, conversionMode = 'tw', variant, action, progress, 
   // Accepts either the full book payload ({ book_info, chapter_count, ... }) or a bare book_info object.
   const bookInfoData = bookInfo?.book_info || bookInfo || {};
   const { book_name, thumb_url, fallback_thumb_url } = resolveBookDisplay(bookInfoData, displayVariant);
-  const { author, abstract, tags, score, category, sub_info, word_number, creation_status, last_publish_time } = bookInfoData;
+  const { author, abstract, tags, score, category, sub_info, word_number, creation_status, is_completed, last_publish_time, updated_recently } = bookInfoData;
   const chapter_count = bookInfo?.chapter_count ?? null;
   const chapterLabel = formatChapterLabel(progress, chapter_count);
 
@@ -493,13 +494,13 @@ function BookInfo({ bookInfo, conversionMode = 'tw', variant, action, progress, 
             <MetaTag className="meta-chapters">{chapterLabel}</MetaTag>
           ) : null}
           {score && (
-            <MetaTag className="meta-score">評分 {score}</MetaTag>
+            <MetaTag className="accent">評分 {score}</MetaTag>
           )}
           {category && <MetaTag className="meta-category">{convertedCategory}</MetaTag>}
-          {creation_status && <MetaTag className="meta-creation-status">{convertedCreationStatus}</MetaTag>}
+          {creation_status && <MetaTag className={is_completed ? 'accent' : undefined}>{convertedCreationStatus}</MetaTag>}
           {sub_info && <MetaTag className="meta-subinfo">{convertedSubInfo}</MetaTag>}
           {word_number && <MetaTag className="meta-word-number">{convertedWordNumber}字</MetaTag>}
-          {last_publish_time && <MetaTag className="meta-publish-time">更新 {last_publish_time}</MetaTag>}
+          {last_publish_time && <MetaTag className={updated_recently ? 'accent' : undefined}>更新 {last_publish_time}</MetaTag>}
         </MetaRow>
       </TextBlock>
       {hasAction && <ActionRow>{action}</ActionRow>}
