@@ -3,7 +3,7 @@
     "node": "^22.24.0 || ^24.24.0"
   },
   "name": "fanqietc",
-  "version": "2026.12.26.1744",
+  "version": "2026.12.26.2323",
   "private": true,
   "type": "module",
   "scripts": {
