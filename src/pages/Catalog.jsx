@@ -10,6 +10,7 @@ import { useToast } from '../contexts/ToastContext';
 import NavTopBar from '../components/layout/NavTopBar';
 import CatalogActionBar from '../components/catalog/CatalogActionBar';
 import { TopBarOffset } from '../components/layout/PageContent';
+import { getReadingProgress } from '../utils/chapter-helpers';
 import { getLastReadChapter, getCatalogSortDirection, setCatalogSortDirection, getUncachedItemIds } from '../utils/storage';
 import { useConversionMode } from '../hooks/useConversionMode';
 import { useBookDisplayVariant } from '../contexts/BookDisplayVariantContext';
@@ -154,6 +155,7 @@ function Catalog() {
           <BookInfo
             bookInfo={bookInfo}
             conversionMode={conversionMode}
+            progress={getReadingProgress({ bookId, itemId: lastReadItemId }, bookInfo)}
             action={(
               <>
                 {readAction}

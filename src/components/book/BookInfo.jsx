@@ -328,14 +328,20 @@ function TagLink({ tag, conversionMode }) {
   );
 }
 
-const MetaRow = styled(HorizontalScrollRow)`
-  align-items: center;
+const MetaRow = styled.div`
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 2px;
 
+  /* List cards show one line; tags that don't fit wrap out of sight whole. */
   .variant-compact & {
+    height: 26px;
+    overflow: hidden;
     margin-top: 4px;
   }
+
+  @media (max-width: 480px) { gap: 6px; }
 `;
 
 const MetaTag = styled.span`
@@ -353,6 +359,8 @@ const MetaTag = styled.span`
   background: color-mix(in srgb, var(--text-color) 6%, transparent);
   font-variant-numeric: tabular-nums;
   font-family: inherit;
+
+  @media (max-width: 480px) { padding: 3px 7px; }
 
   &.meta-score {
     color: var(--accent-color);
@@ -425,11 +433,6 @@ function BookInfo({ bookInfo, conversionMode = 'tw', variant, action, progress, 
 
   const hasAction = !isCompact && Boolean(action);
   const wrapperClass = [isCompact && 'variant-compact', hasAction && 'has-action'].filter(Boolean).join(' ');
-  // Compact BookInfo sits inside a clickable list card; keep taps and swipes on the
-  // scrollable meta row from bubbling up and opening the book.
-  const scrollCaptureProps = isCompact
-    ? { onClick: (e) => e.stopPropagation(), onTouchStart: (e) => e.stopPropagation() }
-    : {};
 
   return (
     <InfoWrapper className={wrapperClass}>
@@ -484,7 +487,7 @@ function BookInfo({ bookInfo, conversionMode = 'tw', variant, action, progress, 
           )}
           {convertedAbstract}
         </Abstract>
-        <HorizontalScrollArea as={MetaRow} {...scrollCaptureProps}>
+        <MetaRow>
           {/* Chapter count normally sits under the cover; fall back to a meta tag when there is no cover. */}
           {showChapterCount && !thumb_url && chapterLabel ? (
             <MetaTag className="meta-chapters">{chapterLabel}</MetaTag>
@@ -493,11 +496,11 @@ function BookInfo({ bookInfo, conversionMode = 'tw', variant, action, progress, 
             <MetaTag className="meta-score">評分 {score}</MetaTag>
           )}
           {category && <MetaTag className="meta-category">{convertedCategory}</MetaTag>}
+          {creation_status && <MetaTag className="meta-creation-status">{convertedCreationStatus}</MetaTag>}
           {sub_info && <MetaTag className="meta-subinfo">{convertedSubInfo}</MetaTag>}
           {word_number && <MetaTag className="meta-word-number">{convertedWordNumber}字</MetaTag>}
-          {creation_status && <MetaTag className="meta-creation-status">{convertedCreationStatus}</MetaTag>}
           {last_publish_time && <MetaTag className="meta-publish-time">更新 {last_publish_time}</MetaTag>}
-        </HorizontalScrollArea>
+        </MetaRow>
       </TextBlock>
       {hasAction && <ActionRow>{action}</ActionRow>}
       {!isCompact && showFullAbstract && (

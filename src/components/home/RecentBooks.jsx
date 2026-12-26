@@ -24,8 +24,6 @@ const Wrapper = styled.section`
 /* Four covers across on wide screens; one swipeable row on phones. */
 const Row = styled(HorizontalScrollInner)`
   gap: 16px;
-  /* Covers are tall, so a swipe starting on one must still scroll the page. */
-  touch-action: pan-x pan-y;
 
   @media (min-width: 481px) {
     display: grid;
