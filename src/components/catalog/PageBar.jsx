@@ -36,7 +36,7 @@ const PaginationGroup = styled.div`
   }
 `;
 
-const NavButton = styled.button`
+export const NavButton = styled.button`
   display: flex;
   align-items: center;
   justify-content: center;
@@ -96,7 +96,7 @@ function PageOptionLabel({ pageNumber, rangeStart, rangeEnd, showRange = false }
 
 // Page picker: the closed trigger shows only "第 N 頁" to stay narrow; the menu also shows
 // each page's chapter range. Option values are display-page indexes as strings.
-function PageDropdown({ pageOptions, currentPage, onPageSelect, openUpward = false }) {
+export function PageDropdown({ pageOptions, currentPage, onPageSelect, openUpward = false }) {
   // Fall back to the first page if currentPage is out of range (e.g. while the list shrinks).
   const selected = pageOptions.find((opt) => opt.value === String(currentPage)) ?? pageOptions[0];
 
@@ -121,6 +121,19 @@ function PageDropdown({ pageOptions, currentPage, onPageSelect, openUpward = fal
         />
       )}
     />
+  );
+}
+
+export function SortButton({ sortOrder, onClick }) {
+  return (
+    <NavButton
+      type="button"
+      title={sortOrder === 'ascending' ? '遞增排序' : '遞減排序'}
+      onClick={onClick}
+      style={sortOrder === 'descending' ? { color: 'var(--accent-color)' } : undefined}
+    >
+      {sortOrder === 'ascending' ? <ArrowUpAZ size={18} /> : <ArrowDownZA size={18} />}
+    </NavButton>
   );
 }
 
@@ -157,17 +170,6 @@ function PageBar({
     </NavButton>
   );
 
-  const sortButton = (
-    <NavButton
-      type="button"
-      title={sortOrder === 'ascending' ? '遞增排序' : '遞減排序'}
-      onClick={onSortChange}
-      style={sortOrder === 'descending' ? { color: 'var(--accent-color)' } : undefined}
-    >
-      {sortOrder === 'ascending' ? <ArrowUpAZ size={18} /> : <ArrowDownZA size={18} />}
-    </NavButton>
-  );
-
   return (
     <Bar>
       <PaginationGroup>
@@ -181,7 +183,7 @@ function PageBar({
           onPageSelect={onPageSelect}
           openUpward={menuOpensUp}
         />
-        {sortButton}
+        <SortButton sortOrder={sortOrder} onClick={onSortChange} />
         <NavButton type="button" title="下一頁" onClick={onPageNext} disabled={!canGoNext}>
           <ChevronRight size={18} />
         </NavButton>

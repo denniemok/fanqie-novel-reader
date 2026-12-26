@@ -1,13 +1,17 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import styled, { keyframes } from 'styled-components';
+import { LocateFixed } from 'lucide-react';
 import ChapterSearchInput from '../catalog/ChapterSearchInput';
+import { NavButton, PageDropdown, SortButton } from '../catalog/PageBar';
 import { ModalOverlay, ModalTitleBar } from '../ui/ModalBase';
 import { useDialog } from '../../hooks/useDialog';
 import { useChapterSearch } from '../../hooks/book/useChapterSearch';
+import { CHAPTERS_PER_PAGE, getPageOptions } from '../../utils/book/catalogPagination';
 import { getChapterTitle } from '../../utils/chapter-helpers';
 import { buildCatalogUrl, buildChapterUrl } from '../../utils/navigation';
+import { getCatalogSortDirection, setCatalogSortDirection } from '../../utils/storage';
 import { maybeConvert } from '../../utils/text/zh-convert';
 import { modalScrollbarStyles } from '../../utils/styled/scrollbars';
 
@@ -47,6 +51,15 @@ const Drawer = styled.aside`
 
 const SearchArea = styled.div`
   flex-shrink: 0;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-color);
+`;
+
+const Tools = styled.div`
+  display: flex;
+  flex-shrink: 0;
+  justify-content: center;
+  gap: 12px;
   padding: 12px 16px;
   border-bottom: 1px solid var(--border-color);
 `;
@@ -102,19 +115,38 @@ const CatalogLink = styled(Link)`
 /** Chapter list over the reader, opened at the current chapter. Mount it only while open. */
 function ChapterTocDrawer({ bookId, itemId, itemDataList, conversionMode, onClose }) {
   const { query, setQuery, results } = useChapterSearch(itemDataList, conversionMode);
-  const items = results ?? itemDataList;
+  const [sortOrder, setSortOrder] = useState(getCatalogSortDirection);
+  const chapters = useMemo(
+    () => (sortOrder === 'descending' ? [...itemDataList].reverse() : itemDataList),
+    [itemDataList, sortOrder],
+  );
+  const items = results ?? chapters;
   const searching = results !== null;
   const drawerRef = useRef(null);
   const listRef = useRef(null);
   const [view, setView] = useState({ top: 0, height: 0 });
 
+  const scrollToCurrent = () => {
+    const list = listRef.current;
+    const current = chapters.findIndex((item) => String(item.item_id) === itemId);
+    list.scrollTop = current * ROW_HEIGHT - (list.clientHeight - ROW_HEIGHT) / 2;
+  };
+
   // Start at the current chapter, and at the first match while searching.
   useLayoutEffect(() => {
     const list = listRef.current;
-    const current = itemDataList.findIndex((item) => String(item.item_id) === itemId);
-    list.scrollTop = searching ? 0 : current * ROW_HEIGHT - (list.clientHeight - ROW_HEIGHT) / 2;
+    if (searching) list.scrollTop = 0;
+    else scrollToCurrent();
     setView({ top: list.scrollTop, height: list.clientHeight });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new sort order goes to the top instead
   }, [searching, itemDataList, itemId]);
+
+  const toggleSort = () => {
+    const next = sortOrder === 'ascending' ? 'descending' : 'ascending';
+    setCatalogSortDirection(next);
+    setSortOrder(next);
+    listRef.current.scrollTop = 0;
+  };
 
   useDialog(drawerRef, onClose);
 
@@ -122,6 +154,10 @@ function ChapterTocDrawer({ bookId, itemId, itemDataList, conversionMode, onClos
     setView({ top: e.currentTarget.scrollTop, height: e.currentTarget.clientHeight });
   };
   const first = Math.max(0, Math.floor(view.top / ROW_HEIGHT) - OVERSCAN);
+  // The page in the middle of the view, or the last one at the end, where it may be too short to get there.
+  const atEnd = view.top + view.height >= items.length * ROW_HEIGHT;
+  const middleRow = atEnd ? items.length - 1 : Math.floor((view.top + view.height / 2) / ROW_HEIGHT);
+  const currentPage = Math.floor(middleRow / CHAPTERS_PER_PAGE);
   const last = Math.ceil((view.top + view.height) / ROW_HEIGHT) + OVERSCAN;
 
   return createPortal(
@@ -138,6 +174,19 @@ function ChapterTocDrawer({ bookId, itemId, itemDataList, conversionMode, onClos
         <SearchArea>
           <ChapterSearchInput query={query} onQueryChange={setQuery} />
         </SearchArea>
+        {!searching && (
+          <Tools>
+            <NavButton type="button" title="回到目前章節" onClick={scrollToCurrent}>
+              <LocateFixed />
+            </NavButton>
+            <PageDropdown
+              pageOptions={getPageOptions(chapters.length, sortOrder)}
+              currentPage={currentPage}
+              onPageSelect={(page) => { listRef.current.scrollTop = page * CHAPTERS_PER_PAGE * ROW_HEIGHT; }}
+            />
+            <SortButton sortOrder={sortOrder} onClick={toggleSort} />
+          </Tools>
+        )}
         <List ref={listRef} onScroll={updateView}>
           {items.length === 0 ? (
             <Empty>找不到相關章節</Empty>
