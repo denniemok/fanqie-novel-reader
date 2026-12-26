@@ -1,15 +1,17 @@
-import React from 'react';
+import React, { createContext, useContext, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import styled, { css } from 'styled-components';
 import { X } from 'lucide-react';
+import { useDialog } from '../../hooks/useDialog';
 import { modalScrollbarStyles } from '../../utils/styled/scrollbars';
 
 /**
  * Shared modal shell and building blocks (overlay, box, header, body, footer,
  * inputs, buttons). Feature modals compose these via <Modal> + <ModalTitleBar>.
- * There is no Escape handling, focus trap or body scroll lock here; closing is by
- * overlay click or the title-bar button.
+ * Closes by overlay click, the title-bar button or Escape (see useDialog).
  */
+
+const TitleIdContext = createContext(undefined);
 
 export const ModalOverlay = styled.div`
   position: fixed;
@@ -45,6 +47,7 @@ export const ModalBox = styled.div`
   border: var(--retro-border-width) solid var(--border-color);
   border-radius: var(--border-radius);
   box-shadow: var(--panel-shadow);
+  outline: none;
   width: 100%;
   animation: fadeInUp 0.28s var(--ease-out) both;
   max-width: ${(p) => p.$maxWidth ?? '380px'};
@@ -293,10 +296,22 @@ export const ModalSecondaryButton = styled.button`
  * clicks inside the box are stopped so they do not reach the overlay.
  */
 export function Modal({ onClose, children, maxWidth }) {
+  const boxRef = useRef(null);
+  const titleId = useId();
+  useDialog(boxRef, onClose);
+
   return createPortal(
     <ModalOverlay onClick={onClose}>
-      <ModalBox onClick={(e) => e.stopPropagation()} $maxWidth={maxWidth}>
-        {children}
+      <ModalBox
+        ref={boxRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        onClick={(e) => e.stopPropagation()}
+        $maxWidth={maxWidth}
+      >
+        <TitleIdContext.Provider value={titleId}>{children}</TitleIdContext.Provider>
       </ModalBox>
     </ModalOverlay>,
     document.body,
@@ -306,7 +321,7 @@ export function Modal({ onClose, children, maxWidth }) {
 export function ModalTitleBar({ title, onClose }) {
   return (
     <ModalHeader>
-      <span>{title}</span>
+      <span id={useContext(TitleIdContext)}>{title}</span>
       {onClose && (
         <ModalCloseButton type="button" onClick={onClose} title="關閉" aria-label="關閉">
           <X />

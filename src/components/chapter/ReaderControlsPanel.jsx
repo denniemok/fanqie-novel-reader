@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import styled from 'styled-components';
 import { Minus, Plus, Sun, Moon, Type, Palette, ListIndentIncrease, RefreshCw, UnfoldVertical } from 'lucide-react';
@@ -16,6 +16,7 @@ import {
   READER_BACKGROUND_OPTIONS,
   READER_BACKGROUND_CUSTOM,
 } from '../../utils/constants';
+import { useDialog } from '../../hooks/useDialog';
 import { catalogPanelShell } from '../../utils/styled/retro';
 import { loadAllWebFonts } from '../../utils/fontLoader';
 import { filterAvailableFonts } from '../../utils/fontDetect';
@@ -48,6 +49,7 @@ const Panel = styled.aside`
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   padding: 4px 0;
+  outline: none;
   ${thinScrollbarStyles}
 
   @media (max-width: 480px) {
@@ -126,12 +128,11 @@ const ColorInput = styled.input`
 
 /**
  * Reader settings popover (font size, font, line height, indent, brightness, background, refresh),
- * portaled to document.body and toggled from ChapterTopBar's settings button.
+ * portaled to document.body and toggled from ChapterTopBar's settings button. Mount it only while open.
  * Each control renders only when its change handler is passed. Values and handlers
  * come from the useTextSettings hooks via the Chapter page.
  */
 function ReaderControlsPanel({
-  open,
   onClose,
   onRefresh,
   fontSize,
@@ -152,24 +153,24 @@ function ReaderControlsPanel({
   onCustomTextChange,
   onCustomizeFromPreset,
 }) {
+  const panelRef = useRef(null);
+  useDialog(panelRef, onClose);
   const isCustom = readerBackground === READER_BACKGROUND_CUSTOM;
 
   // The font picker previews every option in its own face.
   useEffect(() => {
-    if (open) loadAllWebFonts();
-  }, [open]);
-
-  if (!open) return null;
+    loadAllWebFonts();
+  }, []);
 
   return createPortal(
     <>
       <Overlay onClick={onClose} aria-hidden="false" />
-      <Panel $open role="dialog" aria-modal="true" aria-label="閱讀設定">
+      <Panel ref={panelRef} role="dialog" aria-modal="true" aria-label="閱讀設定" tabIndex={-1}>
         <Section>
           {onFontSizeChange && (
             <IconButton
               type="button"
-              title="減小字號"
+              title="縮小字級"
               disabled={fontSize <= FONT_SIZE_MIN}
               onClick={() => onFontSizeChange(-1)}
             >
@@ -179,7 +180,7 @@ function ReaderControlsPanel({
           {onFontSizeChange && (
             <IconButton
               type="button"
-              title="增大字號"
+              title="放大字級"
               disabled={fontSize >= FONT_SIZE_MAX}
               onClick={() => onFontSizeChange(1)}
             >
@@ -189,8 +190,8 @@ function ReaderControlsPanel({
           {onFontFamilyChange && (
             <IconDropdown
               icon={<Type size={20} strokeWidth={2.5} />}
-              title="閱讀字體"
-              ariaLabel="選擇閱讀字體"
+              title="閱讀字型"
+              ariaLabel="選擇閱讀字型"
               options={filterAvailableFonts(CHINESE_FONTS)}
               value={fontFamily}
               onChange={onFontFamilyChange}
@@ -288,7 +289,7 @@ function ReaderControlsPanel({
         )}
         <Section>
           {onRefresh && (
-            <IconButton type="button" title="刷新章節" onClick={onRefresh}>
+            <IconButton type="button" title="重新整理章節" onClick={onRefresh}>
               <RefreshCw size={20} strokeWidth={2.5} />
             </IconButton>
           )}

@@ -1,9 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import styled, { keyframes } from 'styled-components';
 import ChapterSearchInput from '../catalog/ChapterSearchInput';
 import { ModalOverlay, ModalTitleBar } from '../ui/ModalBase';
+import { useDialog } from '../../hooks/useDialog';
 import { useChapterSearch } from '../../hooks/book/useChapterSearch';
 import { getChapterTitle } from '../../utils/chapter-helpers';
 import { buildCatalogUrl, buildChapterUrl } from '../../utils/navigation';
@@ -115,18 +116,7 @@ function ChapterTocDrawer({ bookId, itemId, itemDataList, conversionMode, onClos
     setView({ top: list.scrollTop, height: list.clientHeight });
   }, [searching, itemDataList, itemId]);
 
-  useEffect(() => {
-    const opener = document.activeElement;
-    drawerRef.current.focus();
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      opener?.focus?.();
-    };
-  }, [onClose]);
+  useDialog(drawerRef, onClose);
 
   const updateView = (e) => {
     setView({ top: e.currentTarget.scrollTop, height: e.currentTarget.clientHeight });

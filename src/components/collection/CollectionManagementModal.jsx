@@ -238,7 +238,11 @@ function CollectionManagementModal({
                         onChange={(e) => setEditingName(e.target.value)}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter') confirmEdit();
-                          if (e.key === 'Escape') cancelEdit();
+                          if (e.key === 'Escape' && !e.nativeEvent.isComposing) {
+                            // Only leave the edit; the modal closes on Escape too.
+                            e.preventDefault();
+                            cancelEdit();
+                          }
                         }}
                       />
                     ) : (

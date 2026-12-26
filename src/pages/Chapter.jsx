@@ -161,28 +161,29 @@ function Chapter() {
                   onClose={closeToc}
                 />
               )}
-              <ReaderControlsPanel
-                open={readerControlsOpen}
-                onClose={() => setReaderControlsOpen(false)}
-                onRefresh={handleRefresh}
-                fontSize={fontSize}
-                onFontSizeChange={handleFontSizeChange}
-                fontFamily={fontFamily}
-                onFontFamilyChange={handleFontFamilyChange}
-                textBrightness={textBrightness}
-                onTextBrightnessChange={handleTextBrightnessChange}
-                lineHeight={lineHeight}
-                onLineHeightChange={handleLineHeightChange}
-                indent={indent}
-                onIndentToggle={toggleIndent}
-                readerBackground={readerBackground}
-                onReaderBackgroundChange={handleReaderBackgroundChange}
-                readerCustomBg={readerCustomBg}
-                readerCustomText={readerCustomText}
-                onCustomBgChange={handleCustomBgChange}
-                onCustomTextChange={handleCustomTextChange}
-                onCustomizeFromPreset={handleCustomizeFromPreset}
-              />
+              {readerControlsOpen && (
+                <ReaderControlsPanel
+                  onClose={() => setReaderControlsOpen(false)}
+                  onRefresh={handleRefresh}
+                  fontSize={fontSize}
+                  onFontSizeChange={handleFontSizeChange}
+                  fontFamily={fontFamily}
+                  onFontFamilyChange={handleFontFamilyChange}
+                  textBrightness={textBrightness}
+                  onTextBrightnessChange={handleTextBrightnessChange}
+                  lineHeight={lineHeight}
+                  onLineHeightChange={handleLineHeightChange}
+                  indent={indent}
+                  onIndentToggle={toggleIndent}
+                  readerBackground={readerBackground}
+                  onReaderBackgroundChange={handleReaderBackgroundChange}
+                  readerCustomBg={readerCustomBg}
+                  readerCustomText={readerCustomText}
+                  onCustomBgChange={handleCustomBgChange}
+                  onCustomTextChange={handleCustomTextChange}
+                  onCustomizeFromPreset={handleCustomizeFromPreset}
+                />
+              )}
               <ReaderPane ref={readerPaneRef}>
                 <Reader
                   chapterData={chapterData}

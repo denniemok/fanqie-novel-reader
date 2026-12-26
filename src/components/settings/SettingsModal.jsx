@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import styled from 'styled-components';
-import { Activity, BookImage, Globe, Languages, Monitor, Moon, Replace, Sun, Type } from 'lucide-react';
+import { BookImage, ChevronRight, Globe, Languages, Monitor, Moon, Sun, Type } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Modal, ModalTitleBar, ModalBody, ModalText } from '../ui/ModalBase';
 import { MODAL_SELECT_PROPS, Section, SectionHeader, SelectField } from '../ui/ModalFormSection';
@@ -40,34 +40,24 @@ const ThemeOptionRow = styled.span`
   gap: 8px;
 `;
 
-const StatusLink = styled.button`
-  display: flex;
+/* Sits at the right end of a section header. */
+const HeaderLink = styled.button`
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  width: 100%;
-  margin-top: 4px;
-  padding: 10px 12px;
-  text-align: left;
-  font-size: 13px;
-  font-family: inherit;
-  color: var(--text-color-secondary);
-  background: var(--background-color);
-  border: 1px solid var(--border-color);
-  border-radius: var(--border-radius-sm);
+  gap: 2px;
+  margin: -8px -6px -8px auto;
+  padding: 8px 6px;
+  border: 0;
+  background: transparent;
+  color: var(--accent-color);
+  font: inherit;
+  letter-spacing: 0.04em;
   cursor: pointer;
-  transition: var(--transition-default);
 
-  svg {
-    flex-shrink: 0;
-    color: var(--accent-color);
-  }
+  svg { width: 14px; height: 14px; }
 
   @media (hover: hover) {
-    &:hover {
-      background: var(--hover-background-color);
-      color: var(--accent-color);
-      border-color: var(--border-strong);
-    }
+    &:hover { text-decoration: underline; text-underline-offset: 3px; }
   }
 `;
 
@@ -131,6 +121,18 @@ function SettingsModal({ onClose }) {
           </SectionHeader>
           <SelectField>
             <SelectDropdown
+              options={THEME_OPTIONS}
+              value={themeMode}
+              onChange={setTheme}
+              attachedLabel="主題"
+              ariaLabel="選擇主題"
+              {...MODAL_SELECT_PROPS}
+              renderOption={renderThemeOption}
+              renderValue={renderThemeOption}
+            />
+          </SelectField>
+          <SelectField>
+            <SelectDropdown
               options={BOOK_DISPLAY_VARIANT_OPTIONS}
               value={variant}
               onChange={setVariant}
@@ -179,6 +181,16 @@ function SettingsModal({ onClose }) {
           <SectionHeader>
             <Globe size={16} strokeWidth={2.5} aria-hidden />
             <span>API 服務</span>
+            <HeaderLink
+              type="button"
+              onClick={() => {
+                onClose();
+                navigate(ROUTES.status);
+              }}
+            >
+              API 狀態
+              <ChevronRight aria-hidden />
+            </HeaderLink>
           </SectionHeader>
           <SelectField>
             <SelectDropdown
@@ -201,22 +213,16 @@ function SettingsModal({ onClose }) {
               )}
             />
           </SelectField>
-          <StatusLink
-            type="button"
-            onClick={() => {
-              onClose();
-              navigate(ROUTES.status);
-            }}
-          >
-            <Activity size={16} strokeWidth={2.5} aria-hidden />
-            API 狀態
-          </StatusLink>
         </Section>
 
         <Section>
           <SectionHeader>
             <Languages size={16} strokeWidth={2.5} aria-hidden />
             <span>繁簡轉換</span>
+            <HeaderLink type="button" onClick={() => setReplaceRulesOpen(true)}>
+              自訂替換{replaceRules.length > 0 ? `（${replaceRules.length} 條）` : ''}
+              <ChevronRight aria-hidden />
+            </HeaderLink>
           </SectionHeader>
           <SelectField>
             <SelectDropdown
@@ -228,30 +234,7 @@ function SettingsModal({ onClose }) {
             />
           </SelectField>
           <ModalText>僅影響書名、正文、評論等內容，不影響介面。</ModalText>
-          <StatusLink type="button" onClick={() => setReplaceRulesOpen(true)}>
-            <Replace size={16} strokeWidth={2.5} aria-hidden />
-            自訂替換{replaceRules.length > 0 ? `（${replaceRules.length} 條）` : ''}
-          </StatusLink>
         </Section>
-
-        <Section>
-          <SectionHeader>
-            <Moon size={16} strokeWidth={2.5} aria-hidden />
-            <span>主題</span>
-          </SectionHeader>
-          <SelectField>
-            <SelectDropdown
-              options={THEME_OPTIONS}
-              value={themeMode}
-              onChange={setTheme}
-              ariaLabel="選擇主題"
-              {...MODAL_SELECT_PROPS}
-              renderOption={renderThemeOption}
-              renderValue={renderThemeOption}
-            />
-          </SelectField>
-        </Section>
-
       </ModalBody>
     </Modal>
   );
