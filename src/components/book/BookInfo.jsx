@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import styled from 'styled-components';
 import SimpleTextModal from '../ui/SimpleTextModal';
 import { formatExpandedAbstract } from '../../utils/text/text';
 import { useConvertedText } from '../../hooks/useConvertedText';
+import { buildDiscoverUrl } from '../../utils/navigation';
 import { resolveBookDisplay } from '../../utils/book/bookInfo';
 import { useBookDisplayVariant } from '../../contexts/BookDisplayVariantContext';
 import BookCoverImg from './BookCoverImg';
@@ -326,14 +328,31 @@ const Tags = styled.div`
   font-family: inherit;
 `;
 
-const ScrollableTagText = styled.span`
+const TagLinkText = styled(Link)`
   white-space: nowrap;
   flex-shrink: 0;
+  padding: 6px 0;
+  margin-right: 14px;
   font-size: 12px;
   color: var(--text-color-secondary);
   line-height: 1.3;
   font-family: inherit;
+  text-decoration: none;
+
+  @media (hover: hover) {
+    &:hover { color: var(--accent-color); }
+  }
 `;
+
+/** Searches with the original simplified tag, which is what the books are indexed by. */
+function TagLink({ tag, conversionMode }) {
+  const convertedTag = useConvertedText(tag, conversionMode);
+  return (
+    <TagLinkText to={buildDiscoverUrl('search', null, tag)} title={`搜尋「${convertedTag}」`} draggable={false}>
+      {convertedTag}
+    </TagLinkText>
+  );
+}
 
 const MetaRow = styled(HorizontalScrollRow)`
   align-items: center;
@@ -478,7 +497,9 @@ function BookInfo({ bookInfo, conversionMode = 'tw', variant, action, showChapte
             <Tags>{convertedTags}</Tags>
           ) : (
             <HorizontalScrollArea as={HorizontalScrollRow} role="group" aria-label="標籤">
-              <ScrollableTagText>{convertedTags}</ScrollableTagText>
+              {tags.split(',').map((tag) => tag.trim()).filter(Boolean).map((tag) => (
+                <TagLink key={tag} tag={tag} conversionMode={conversionMode} />
+              ))}
             </HorizontalScrollArea>
           )
         )}
