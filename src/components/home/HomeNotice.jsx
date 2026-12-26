@@ -2,7 +2,6 @@ import styled, { css } from 'styled-components';
 
 export const homeNoticeStyles = css`
   width: 100%;
-  margin-bottom: 16px;
   box-sizing: border-box;
   padding: 16px 20px;
   background: var(--surface-raised);

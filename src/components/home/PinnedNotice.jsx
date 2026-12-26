@@ -3,7 +3,9 @@ import { useAnnouncements } from '../../hooks/useAnnouncements';
 import { HomeNotice, HomeNoticeLabel } from './HomeNotice';
 
 const Notice = styled(HomeNotice)`
-  margin-top: 12px;
+  /* Same spacing as the NavGrid section that follows. */
+  margin-top: 16px;
+  @media (max-width: 480px) { margin-top: 12px; }
 `;
 
 const Message = styled.p`
