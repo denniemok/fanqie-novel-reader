@@ -8,6 +8,7 @@ import { buildDiscoverUrl } from '../../utils/navigation';
 import { resolveBookDisplay } from '../../utils/book/bookInfo';
 import { useBookDisplayVariant } from '../../contexts/BookDisplayVariantContext';
 import BookCoverImg from './BookCoverImg';
+import ReadingProgress from './ReadingProgress';
 import { PrimaryButton } from '../ui/PrimaryButton';
 import { HorizontalScrollArea, HorizontalScrollInner } from '../ui/HorizontalScrollArea';
 
@@ -424,9 +425,10 @@ const ActionRow = styled.div`
  * through zh conversion. Used full-size on Catalog and Comments, and as
  * `variant="compact"` inside the bookshelf and discover list cards.
  * `variant`: undefined (full card), 'card' (smaller cover) or 'compact' (no frame, one-line clamps).
+ * `progress`: optional reading progress (see getReadingProgress), shown under the meta tags.
  * `action`: optional buttons rendered as a full-width row under the info; ignored when compact.
  */
-function BookInfo({ bookInfo, conversionMode = 'tw', variant, action, showChapterCount = true }) {
+function BookInfo({ bookInfo, conversionMode = 'tw', variant, action, progress, showChapterCount = true }) {
   const [showFullAbstract, setShowFullAbstract] = useState(false);
   // The user's old/new title-and-cover preference (see resolveBookDisplay).
   const { variant: displayVariant } = useBookDisplayVariant();
@@ -435,7 +437,8 @@ function BookInfo({ bookInfo, conversionMode = 'tw', variant, action, showChapte
   const bookInfoData = bookInfo?.book_info || bookInfo || {};
   const { book_name, thumb_url, fallback_thumb_url } = resolveBookDisplay(bookInfoData, displayVariant);
   const { author, abstract, tags, score, category, sub_info, word_number, creation_status, last_publish_time } = bookInfoData;
-  const chapter_count = bookInfo?.chapter_count ?? null;
+  // The directory behind `progress` is the real list; the detail's own count can lag behind it.
+  const chapter_count = progress?.total ?? bookInfo?.chapter_count ?? null;
 
   const convertedAbstract = useConvertedText(abstract, conversionMode);
   const convertedBookName = useConvertedText(book_name, conversionMode);
@@ -525,6 +528,7 @@ function BookInfo({ bookInfo, conversionMode = 'tw', variant, action, showChapte
           {creation_status && <MetaTag className="meta-creation-status">{convertedCreationStatus}</MetaTag>}
           {last_publish_time && <MetaTag className="meta-publish-time">更新 {last_publish_time}</MetaTag>}
         </HorizontalScrollArea>
+        <ReadingProgress progress={progress} />
       </TextBlock>
       {hasAction && <ActionRow>{action}</ActionRow>}
       {!isCompact && showFullAbstract && (

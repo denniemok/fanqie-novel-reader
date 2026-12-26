@@ -21,3 +21,10 @@ export function buildNovelDataFromDirectory(itemId, bookId, itemDataList) {
     next_item_id: nextItem?.item_id ?? null,
   };
 }
+
+/** Last-read chapter as { title, order, total }, or null when unread or not in the directory. */
+export function getReadingProgress({ bookId, itemId }, directory) {
+  const chapter = itemId && buildNovelDataFromDirectory(itemId, bookId, directory?.item_data_list);
+  if (!chapter) return null;
+  return { title: chapter.title, order: Number(chapter.order), total: Number(chapter.serial_count) };
+}

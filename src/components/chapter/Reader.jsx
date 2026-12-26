@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import styled from 'styled-components';
 import { maybeConvert } from '../../utils/text/zh-convert';
+import { splitChapterParagraphs } from '../../utils/text/paragraphs';
 import { FONT_SIZE_DEFAULT, LINE_HEIGHT_DEFAULT, TEXT_BRIGHTNESS_DEFAULT } from '../../utils/constants';
 import { loadWebFont } from '../../utils/fontLoader';
 
@@ -80,17 +81,10 @@ function Reader({
 
   if (!chapterData || !chapterData.content) return null;
 
-  const convertedContent = maybeConvert(chapterData.content, conversionMode);
   const rawTitle = chapterData.novel_data?.title;
   const title = rawTitle ? maybeConvert(rawTitle, conversionMode).trim() : '';
 
-  const paragraphs = convertedContent
-    .split('\n')
-    .map((p) => p.trim())
-    .filter((p) => p.length > 0);
-
-  // Some sources repeat the chapter title as the first line; the heading already shows it.
-  if (title && paragraphs[0] === title) paragraphs.shift();
+  const paragraphs = splitChapterParagraphs(chapterData.content, title, conversionMode);
 
   return (
     <ReaderWrapper

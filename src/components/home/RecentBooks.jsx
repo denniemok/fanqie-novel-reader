@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import styled from 'styled-components';
 import BookCoverImg from '../book/BookCoverImg';
-import ReadingProgressBar from './ReadingProgressBar';
+import ReadingProgress from '../book/ReadingProgress';
 import { HorizontalScrollArea, HorizontalScrollInner } from '../ui/HorizontalScrollArea';
 import { useBookDisplayVariant } from '../../contexts/BookDisplayVariantContext';
 import { useConversionMode } from '../../hooks/useConversionMode';
@@ -21,25 +21,26 @@ const Wrapper = styled.section`
   @media (max-width: 480px) { margin-top: 32px; gap: 14px; }
 `;
 
-/* Two columns on wide screens; one swipeable row on phones, so titles keep their width. */
+/* Four covers across on wide screens; one swipeable row on phones. */
 const Row = styled(HorizontalScrollInner)`
-  gap: 12px;
+  gap: 16px;
 
   @media (min-width: 481px) {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     cursor: default;
   }
+
+  @media (max-width: 480px) { gap: 12px; }
 `;
 
 const Card = styled(Link)`
   display: flex;
-  align-items: center;
-  gap: 14px;
+  flex-direction: column;
   min-width: 0;
-  padding: 12px;
   border: 1px solid var(--border-color);
   border-radius: var(--border-radius);
+  overflow: hidden;
   background: var(--surface-raised);
   background-image: var(--paper-grain);
   color: var(--text-color);
@@ -50,43 +51,39 @@ const Card = styled(Link)`
     &:hover { border-color: var(--border-strong); }
   }
 
-  @media (max-width: 480px) { flex: 0 0 250px; }
+  @media (max-width: 480px) { flex: 0 0 136px; }
 `;
 
 const cover = `
-  flex-shrink: 0;
-  width: 48px;
-  height: 64px;
-  border-radius: var(--border-radius-xs);
+  width: 100%;
+  aspect-ratio: 3 / 4;
   background: var(--cover-bg);
 `;
-const Cover = styled.img`${cover} object-fit: cover;`;
-/* The word shown for a missing cover doesn't fit at this size. */
-const CoverPlaceholder = styled.span`${cover} font-size: 0;`;
+const Cover = styled.img`${cover} display: block; object-fit: cover;`;
+const CoverPlaceholder = styled.span`
+  ${cover}
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-color-secondary);
+  font-size: 12px;
+`;
 
 const Text = styled.span`
-  flex: 1;
-  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
+  padding: 10px 12px 12px;
 `;
 
 const Title = styled.strong`
   font-family: var(--display-font-family);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.4;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-`;
-
-const Position = styled.span`
-  color: var(--text-color-secondary);
-  font-size: 12px;
-  line-height: 1.4;
-  font-variant-numeric: tabular-nums;
 `;
 
 function RecentBook({ book }) {
@@ -107,8 +104,7 @@ function RecentBook({ book }) {
       />
       <Text>
         <Title>{bookName}</Title>
-        <Position>{progress.order} / {progress.total} 章</Position>
-        <ReadingProgressBar progress={progress} />
+        <ReadingProgress progress={progress} />
       </Text>
     </Card>
   );
