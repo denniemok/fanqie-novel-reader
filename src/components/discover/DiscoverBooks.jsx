@@ -36,7 +36,7 @@ import {
 } from '../../utils/book/bookFilters';
 import DiscoverSection from './DiscoverSection';
 import EmptyHint from '../ui/EmptyHint';
-import StateArt from '../ui/StateArt';
+import InkArt from '../ui/InkArt';
 import DiscoverHelp from './DiscoverHelp';
 import DiscoverBookIdForm from './DiscoverBookIdForm';
 import DiscoverToolbar from './DiscoverToolbar';
@@ -282,7 +282,7 @@ function DiscoverBooks({ conversionMode = 'tw' }) {
       )}
 
       {showSearchContent && !submittedQuery && (
-        <EmptyHint><StateArt name="search" />輸入關鍵字後按搜尋</EmptyHint>
+        <EmptyHint><InkArt name="search" />輸入關鍵字後按搜尋</EmptyHint>
       )}
 
       {showListContent && loading && (
@@ -296,7 +296,7 @@ function DiscoverBooks({ conversionMode = 'tw' }) {
       )}
 
       {showSearchContent && submittedQuery && !loading && !error && filteredBooks.length === 0 && (
-        <EmptyHint><StateArt name="search" />找不到相關書籍</EmptyHint>
+        <EmptyHint><InkArt name="search" />找不到相關書籍</EmptyHint>
       )}
 
       {showDiscoverContent && !loading && !error && books.length === 0 && (

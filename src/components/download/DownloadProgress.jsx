@@ -13,7 +13,7 @@ import { useBookDisplayVariant } from '../../contexts/BookDisplayVariantContext'
 import { useConvertedText } from '../../hooks/useConvertedText';
 import { CardSpinningIcon } from '../book/CardActionButton';
 import { GrayButton } from '../ui/GrayButton';
-import StateArt from '../ui/StateArt';
+import InkArt from '../ui/InkArt';
 import { SectionTitle } from '../../utils/styled/sections';
 
 const Section = styled.section`
@@ -234,7 +234,7 @@ function DownloadProgress({ conversionMode = 'tw' }) {
       <Section>
         <SectionTitle>下載狀態</SectionTitle>
         <IdleCard>
-          <StateArt name="download" />
+          <InkArt name="download" />
           <StatusLine>目前沒有正在下載的書籍喔</StatusLine>
         </IdleCard>
       </Section>

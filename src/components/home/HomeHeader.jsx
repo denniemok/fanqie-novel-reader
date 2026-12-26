@@ -58,6 +58,14 @@ const SettingsButtonSlot = styled.div`
     top: calc(10px + env(safe-area-inset-top));
     right: calc(16px + env(safe-area-inset-right));
   }
+
+  /* Lighter than the usual icon button, so it doesn't compete with the title. */
+  button:not(:hover) {
+    background: color-mix(in srgb, var(--card-surface) 55%, transparent);
+    border-color: transparent;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
 `;
 
 function HomeHeader() {

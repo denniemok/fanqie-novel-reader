@@ -1,5 +1,5 @@
 import EmptyHint from '../ui/EmptyHint';
-import StateArt from '../ui/StateArt';
+import InkArt from '../ui/InkArt';
 import { ModalPrimaryButton as EmptyAction } from '../ui/ModalBase';
 import BookshelfBookGridCard from './BookshelfBookGridCard';
 import BookshelfBookListCard from './BookshelfBookListCard';
@@ -40,7 +40,7 @@ function BookshelfBookList({
   if (sortedDisplayBooks.length === 0) {
     return (
       <EmptyHint>
-        <StateArt name="shelf" />
+        <InkArt name="shelf" />
         {activeTab === ALL_TAB ? '書架仍然是空的，從下一本故事開始吧。' : '這個收藏夾暫時沒有書籍。'}
         {activeTab === ALL_TAB && <EmptyAction type="button" onClick={onDiscover}>開始找書</EmptyAction>}
       </EmptyHint>
