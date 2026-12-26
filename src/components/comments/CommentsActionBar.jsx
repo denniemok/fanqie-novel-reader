@@ -5,12 +5,12 @@ import { buildCatalogUrl } from '../../utils/navigation';
 import { CATALOG_BUTTON_TITLE } from '../navigation/CatalogButton';
 
 /** Comment-page tools; rendered inside BookInfo's action row. */
-function CommentsActionBar({ bookId, onRefresh }) {
+function CommentsActionBar({ bookId, onRefresh, refreshing }) {
   const navigate = useNavigate();
 
   return (
     <>
-      <BookToolButton icon={RefreshCw} label="重新整理評論" onClick={onRefresh} />
+      <BookToolButton icon={RefreshCw} label="重新整理" busy={refreshing} onClick={onRefresh} />
       {bookId && (
         <BookToolButton
           icon={List}

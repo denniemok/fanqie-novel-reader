@@ -64,7 +64,10 @@ export const IconButton = styled.button`
   }
 
   &:disabled {
-    opacity: 0.35;
     cursor: not-allowed;
+  }
+
+  &:disabled:not([aria-busy='true']) {
+    opacity: 0.35;
   }
 `;

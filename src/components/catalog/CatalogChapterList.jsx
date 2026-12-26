@@ -251,7 +251,7 @@ function ChapterActions({ item, bookId, manageMode, onChapterDeleted }) {
 
   const getActionTitle = () => {
     if (downloading) return '下載中';
-    if (cached) return '重新整理章節';
+    if (cached) return '重新整理';
     return '下載';
   };
 

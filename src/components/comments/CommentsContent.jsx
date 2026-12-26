@@ -136,11 +136,11 @@ function CommentsContent({
         <BookInfo
           bookInfo={bookInfo}
           conversionMode={conversionMode}
-          action={<CommentsActionBar bookId={bookId} onRefresh={onRefresh} />}
+          action={<CommentsActionBar bookId={bookId} onRefresh={onRefresh} refreshing={pageLoading} />}
         />
       ) : (
         <ToolRow>
-          <CommentsActionBar bookId={bookId} onRefresh={onRefresh} />
+          <CommentsActionBar bookId={bookId} onRefresh={onRefresh} refreshing={pageLoading} />
         </ToolRow>
       )}
       <Section>

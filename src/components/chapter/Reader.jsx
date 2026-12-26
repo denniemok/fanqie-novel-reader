@@ -81,7 +81,7 @@ function Reader({
 
   if (!chapterData) return null;
   if (!chapterData.content?.trim()) {
-    return <EmptyHint>這一章沒有內容，可能是來源暫時出了問題，請到「閱讀設定」重新整理章節。</EmptyHint>;
+    return <EmptyHint>這一章沒有內容，可能是來源暫時出了問題，請到「閱讀設定」按「重新整理」。</EmptyHint>;
   }
 
   const convertedContent = maybeConvert(chapterData.content, conversionMode);

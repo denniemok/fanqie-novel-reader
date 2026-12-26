@@ -1,4 +1,6 @@
+import { Loader2 } from 'lucide-react';
 import styled from 'styled-components';
+import { CardSpinningIcon } from './CardActionButton';
 
 /** Quiet secondary action shown beside a book's primary button; icon-only on phones. */
 const Button = styled.button`
@@ -29,7 +31,8 @@ const Button = styled.button`
     }
   }
   &:active:not(:disabled) { transform: scale(0.97); }
-  &:disabled { cursor: not-allowed; opacity: 0.5; }
+  &:disabled { cursor: not-allowed; }
+  &:disabled:not([aria-busy='true']) { opacity: 0.5; }
 
   @media (max-width: 480px) {
     width: 40px;
@@ -38,10 +41,11 @@ const Button = styled.button`
   }
 `;
 
-function BookToolButton({ icon: Icon, label, ...props }) {
+/** `busy` spins the icon and blocks clicks while the action runs. */
+function BookToolButton({ icon: Icon, label, busy = false, disabled, ...props }) {
   return (
-    <Button type="button" title={label} aria-label={label} {...props}>
-      <Icon aria-hidden />
+    <Button type="button" title={label} aria-label={label} aria-busy={busy} disabled={disabled || busy} {...props}>
+      {busy ? <CardSpinningIcon><Loader2 aria-hidden /></CardSpinningIcon> : <Icon aria-hidden />}
       <span className="label">{label}</span>
     </Button>
   );

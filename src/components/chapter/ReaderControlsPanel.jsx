@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import styled from 'styled-components';
-import { Minus, Plus, Sun, Moon, Type, Palette, ListIndentIncrease, RefreshCw, UnfoldVertical } from 'lucide-react';
+import { Minus, Plus, Sun, Moon, Type, Palette, ListIndentIncrease, Loader2, RefreshCw, UnfoldVertical } from 'lucide-react';
+import { CardSpinningIcon } from '../book/CardActionButton';
 import { ModalOverlay } from '../ui/ModalBase';
 import { IconButton } from '../ui/IconButton';
 import IconDropdown from '../ui/IconDropdown';
@@ -135,6 +136,7 @@ const ColorInput = styled.input`
 function ReaderControlsPanel({
   onClose,
   onRefresh,
+  refreshing,
   fontSize,
   onFontSizeChange,
   fontFamily,
@@ -289,8 +291,10 @@ function ReaderControlsPanel({
         )}
         <Section>
           {onRefresh && (
-            <IconButton type="button" title="重新整理章節" onClick={onRefresh}>
-              <RefreshCw size={20} strokeWidth={2.5} />
+            <IconButton type="button" title="重新整理" aria-busy={refreshing} disabled={refreshing} onClick={onRefresh}>
+              {refreshing
+                ? <CardSpinningIcon><Loader2 size={20} strokeWidth={2.5} /></CardSpinningIcon>
+                : <RefreshCw size={20} strokeWidth={2.5} />}
             </IconButton>
           )}
           <SettingsButton />

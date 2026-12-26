@@ -165,6 +165,7 @@ function Chapter() {
                 <ReaderControlsPanel
                   onClose={() => setReaderControlsOpen(false)}
                   onRefresh={handleRefresh}
+                  refreshing={loading}
                   fontSize={fontSize}
                   onFontSizeChange={handleFontSizeChange}
                   fontFamily={fontFamily}

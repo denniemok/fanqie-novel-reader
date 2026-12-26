@@ -87,8 +87,8 @@ export function BookQuickActions({
         $variant="refresh"
         disabled={isRefreshing}
         onClick={wrapClick((e) => (onRefreshClick ?? refetch)(e, bookId))}
-        title="重新整理目錄與書籍資料"
-        aria-label="重新整理目錄與書籍資料"
+        title="重新整理"
+        aria-label="重新整理"
       >
         {isRefreshing ? (
           <CardSpinningIcon><Loader2 size={18} /></CardSpinningIcon>

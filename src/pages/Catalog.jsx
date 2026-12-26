@@ -35,7 +35,7 @@ function Catalog() {
   const pageParam = parseInt(searchParams.get('page') || '1', 10);
   const [lastReadItemId, setLastReadItemId] = useState(null);
 
-  const { error, bookInfo, loadBook } = useBookLoader(bookId);
+  const { error, bookInfo, loadBook, isRefreshing } = useBookLoader(bookId);
   const { startDownloadAll, stopDownloadAll, isDownloadingAll, completedDownloads } = useDownloadManager();
   const { showToast } = useToast();
   const [sortOrder, setSortOrderState] = useState(getCatalogSortDirection);
@@ -166,6 +166,7 @@ function Catalog() {
                   downloadingAll={downloadingAll}
                   onDownloadAll={handleDownloadAll}
                   onRefresh={() => loadBook(true)}
+                  refreshing={isRefreshing}
                   onExportBook={handleExportBook}
                 />
               </>

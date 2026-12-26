@@ -31,6 +31,7 @@ export function useBookLoader(bookId, { detailOnly = false, bookDataVersion = 0 
     if (!bookId || detailOnly) return;
 
     setError(null);
+    if (forceRefresh) setIsRefreshing(true);
     // Do NOT clear bookInfo on force refresh — keep the existing catalog visible
     // while the network request is in flight. It is cleared for the initial load
     // by the effect below before this callback is invoked.
@@ -47,6 +48,9 @@ export function useBookLoader(bookId, { detailOnly = false, bookDataVersion = 0 
         } else {
           setError(msg);
         }
+      })
+      .finally(() => {
+        if (forceRefresh) setIsRefreshing(false);
       });
   }, [bookId, detailOnly, notifyWarning]);
 
