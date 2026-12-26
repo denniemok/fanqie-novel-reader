@@ -13,18 +13,23 @@ export const GrayButton = styled.button`
   font-weight: 500;
   letter-spacing: 0.06em;
 
-  &:hover {
+  &:hover:not(:disabled) {
     background: var(--hover-background-color);
     color: var(--accent-color);
     border-color: var(--border-strong);
   }
 
-  &:active {
+  &:active:not(:disabled) {
     transform: scale(0.98);
   }
 
   &:focus-visible {
     outline: 2px solid var(--accent-color);
     outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 `;

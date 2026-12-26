@@ -5,7 +5,8 @@ import { useToast } from '../../contexts/ToastContext';
 import { useReplaceRules } from '../../hooks/useConversionMode';
 import { DATA_BACKUP_EXTENSION } from '../../utils/constants';
 import { importUserData, hasBackupExtension } from '../../utils/dataMigration';
-import { ActionRow, FileInput, FileLabel, Section, SectionTitle, StepCard } from './styles';
+import { RowPanel } from '../ui/RowPanel';
+import { ActionPanelRow, FileInput, FileLabel, FileRow } from './styles';
 
 function ImportContent() {
   const { notifyError, notifySuccess, notifyWarning } = useToast();
@@ -52,31 +53,31 @@ function ImportContent() {
 
   return (
     <PageContent $paddingBottom={48} $paddingBottomMobile={32}>
-      <Section>
-        <SectionTitle>備份資料 — 匯入</SectionTitle>
-
-        <StepCard>
-          <b>上傳備份檔</b>
-          <p>
-            選擇之前匯出的 <code>{DATA_BACKUP_EXTENSION}</code> 檔案。匯入後，相同書籍的資料會以備份為準更新，本機的閱讀設定不會變更。
-          </p>
-          <ActionRow>
-            <GrayButton type="button" onClick={() => fileInputRef.current?.click()}>
-              選擇檔案
-            </GrayButton>
-            <GrayButton type="button" onClick={handleImport} disabled={!selectedFile || importing}>
-              {importing ? '匯入中…' : '開始匯入'}
-            </GrayButton>
-          </ActionRow>
-          <FileInput
-            ref={fileInputRef}
-            type="file"
-            accept={DATA_BACKUP_EXTENSION}
-            onChange={handleFileChange}
-          />
-          {selectedFile && <FileLabel>已選擇：{selectedFile.name}</FileLabel>}
-        </StepCard>
-      </Section>
+      <RowPanel>
+        <ActionPanelRow>
+          <div>
+            <h2>上傳備份檔</h2>
+            <p>
+              選擇之前匯出的 <code>{DATA_BACKUP_EXTENSION}</code> 檔案。匯入後，相同書籍的資料會以備份為準更新，本機的閱讀設定不會變更。
+            </p>
+            <FileRow>
+              <GrayButton type="button" onClick={() => fileInputRef.current?.click()}>
+                選擇檔案
+              </GrayButton>
+              <GrayButton type="button" onClick={handleImport} disabled={!selectedFile || importing}>
+                {importing ? '匯入中…' : '開始匯入'}
+              </GrayButton>
+              {selectedFile && <FileLabel>已選擇：{selectedFile.name}</FileLabel>}
+            </FileRow>
+            <FileInput
+              ref={fileInputRef}
+              type="file"
+              accept={DATA_BACKUP_EXTENSION}
+              onChange={handleFileChange}
+            />
+          </div>
+        </ActionPanelRow>
+      </RowPanel>
     </PageContent>
   );
 }

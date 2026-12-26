@@ -70,25 +70,6 @@ export const retroCardStyles = css`
   line-height: 1.8;
 `;
 
-const retroTagStyles = css`
-  b {
-    display: inline-block;
-    color: var(--accent-color);
-    font-weight: 600;
-    font-size: 12px;
-    letter-spacing: 0.06em;
-    background: var(--accent-soft);
-    padding: 1px 8px;
-    border-radius: var(--border-radius-xs);
-    margin-right: 4px;
-  }
-`;
-
-export const retroTagCardStyles = css`
-  ${retroCardStyles}
-  ${retroTagStyles}
-`;
-
 export const catalogPanelShell = css`
   border-radius: var(--border-radius);
   border: var(--retro-border-width) solid var(--border-color);

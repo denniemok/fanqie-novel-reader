@@ -1,20 +1,8 @@
 import styled from 'styled-components';
 import EmptyHint from '../ui/EmptyHint';
-import { retroTagCardStyles } from '../../utils/styled/retro';
-import { Section } from '../../utils/styled/sections';
+import { LabelledRow, RowPanel } from '../ui/RowPanel';
 
-const NoticeCard = styled.div`
-  ${retroTagCardStyles}
-  font-family: inherit;
-  transition: var(--transition-default);
-
-  @media (hover: hover) {
-    &:hover {
-      border-color: color-mix(in srgb, var(--accent-color) 40%, var(--border-color));
-      transform: translateX(2px);
-    }
-  }
-
+const NoticePanel = styled(RowPanel)`
   a {
     display: inline-block;
     color: var(--accent-color);
@@ -36,13 +24,11 @@ function NoticeBoard({ announcements }) {
   if (!announcements.length) return <EmptyHint>暫無公告</EmptyHint>;
 
   return (
-    <Section>
+    <NoticePanel>
       {announcements.map((item, index) => (
-        <NoticeCard key={`${item.date}-${index}`}>
-          <b>{item.date}</b> {item.message}
-        </NoticeCard>
+        <LabelledRow key={`${item.date}-${index}`} label={item.date}>{item.message}</LabelledRow>
       ))}
-    </Section>
+    </NoticePanel>
   );
 }
 

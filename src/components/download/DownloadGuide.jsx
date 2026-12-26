@@ -1,24 +1,10 @@
-import styled from 'styled-components';
 import {
   MAX_CONCURRENT_DOWNLOADS,
   BATCH_COOLDOWN_MS,
   RATE_LIMIT_RPM,
 } from '../../utils/constants';
-import { retroTagCardStyles } from '../../utils/styled/retro';
 import { Section, SectionTitle } from '../../utils/styled/sections';
-
-const InfoCard = styled.div`
-  ${retroTagCardStyles}
-
-  ul {
-    margin: 8px 0 0;
-    padding-left: 1.2em;
-  }
-
-  li + li {
-    margin-top: 6px;
-  }
-`;
+import { LabelledRow, RowPanel } from '../ui/RowPanel';
 
 const batchCooldownSec = BATCH_COOLDOWN_MS / 1000;
 
@@ -53,11 +39,11 @@ function DownloadGuide() {
   return (
     <Section>
       <SectionTitle>使用說明</SectionTitle>
-      {GUIDE_ITEMS.map((item) => (
-        <InfoCard key={item.tag}>
-          <b>{item.tag}</b> {item.body}
-        </InfoCard>
-      ))}
+      <RowPanel>
+        {GUIDE_ITEMS.map((item) => (
+          <LabelledRow key={item.tag} label={item.tag}>{item.body}</LabelledRow>
+        ))}
+      </RowPanel>
     </Section>
   );
 }

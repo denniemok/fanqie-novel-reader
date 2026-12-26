@@ -7,8 +7,6 @@ import { CardSpinningIcon } from '../book/CardActionButton';
 import SettingsModal from '../settings/SettingsModal';
 import { refreshApiStatus, useApiStatusStore } from '../../hooks/api/useApiStatus';
 import { retroCardStyles } from '../../utils/styled/retro';
-import { Section } from '../../utils/styled/sections';
-import { thinScrollbarStyles } from '../../utils/styled/scrollbars';
 import ApiOverallBadge from '../settings/ApiOverallBadge';
 
 // Keys must match `apis[].endpoints` in the backend /status response, which
@@ -20,23 +18,28 @@ const ENDPOINTS = [
   { key: 'comment', label: '評論' },
 ];
 
-const MetaCard = styled.div`
+const StatusPanel = styled.div`
   ${retroCardStyles}
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--text-color-secondary);
+  padding: 0;
+  overflow: hidden;
 `;
 
 const MetaRow = styled.div`
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 12px 20px;
   flex-wrap: wrap;
+  padding: 16px 22px;
+  line-height: 1.6;
+  color: var(--text-color-secondary);
+
+  @media (max-width: 480px) { padding: 16px; }
 `;
 
-const CheckedAt = styled.span`
-  color: var(--accent-color);
+const CheckedAt = styled.strong`
+  display: block;
+  color: var(--text-color);
   font-weight: 600;
 `;
 
@@ -54,30 +57,6 @@ const MetaActionButton = styled(GrayButton)`
   padding: 8px 14px;
   font-size: 14px;
   flex-shrink: 0;
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-    transform: none;
-  }
-`;
-
-const TableWrap = styled.div`
-  ${retroCardStyles}
-  padding: 0;
-  max-width: 100%;
-  /* Clip the header row's fill to the card's rounded corners. */
-  overflow: hidden;
-
-  @media (max-width: 480px) {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    ${thinScrollbarStyles}
-
-    &::-webkit-scrollbar {
-      height: 4px;
-    }
-  }
 `;
 
 const Table = styled.table`
@@ -90,25 +69,17 @@ const Table = styled.table`
   td {
     padding: 10px 8px;
     text-align: left;
-    border-bottom: 1px solid var(--border-color);
-    vertical-align: top;
-    width: calc(100% / 6);
+    border-top: 1px solid var(--border-color);
+    vertical-align: middle;
   }
 
-  th:nth-child(1),
-  td:nth-child(1) {
+  th:first-child,
+  td:first-child {
     width: 14%;
+    padding-left: 22px;
   }
 
-  th:nth-child(2),
-  td:nth-child(2) {
-    width: 19%;
-  }
-
-  th:nth-child(n + 3),
-  td:nth-child(n + 3) {
-    width: calc(67% / 4);
-  }
+  th:nth-child(2) { width: 19%; }
 
   th {
     font-family: var(--display-font-family);
@@ -119,49 +90,18 @@ const Table = styled.table`
     background: color-mix(in srgb, var(--background-color2) 70%, transparent);
   }
 
-  tr:last-child td {
-    border-bottom: none;
-  }
-
-  td.num {
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  /* On phones keep fixed column widths and let TableWrap scroll horizontally
-     instead of squeezing six columns into the viewport. */
+  /* Phones drop the overall column, which the endpoint cells already tell. */
   @media (max-width: 480px) {
-    table-layout: fixed;
-    width: 720px;
-    min-width: 720px;
-    font-size: 12px;
-
     th,
-    td {
-      padding: 8px 10px;
-      box-sizing: border-box;
-      width: 120px;
+    td { padding: 10px 4px; }
+
+    th:first-child,
+    td:first-child {
+      width: 18%;
+      padding-left: 16px;
     }
 
-    th:nth-child(1),
-    td:nth-child(1) {
-      width: 104px;
-    }
-
-    th:nth-child(2),
-    td:nth-child(2) {
-      width: 136px;
-    }
-
-    th:nth-child(n + 3),
-    td:nth-child(n + 3) {
-      width: 120px;
-    }
-
-    th {
-      font-size: 12px;
-      letter-spacing: 0.02em;
-    }
+    .overall { display: none; }
   }
 `;
 
@@ -233,106 +173,98 @@ function StatusContent() {
 
   return (
     <PageContent $paddingBottom={48} $paddingBottomMobile={32}>
-      <Section>
-        <MetaCard>
-          <MetaRow>
-            <span>
-              後端每 {intervalMin} 分鐘對各鏡像源發送詳情、目錄、章節、評論請求。
-              <br />
-              可點擊「設定」切換鏡像源。
-              <br />
-              上次檢測：<CheckedAt>{formatCheckedAt(data?.checked_at)}</CheckedAt>
-            </span>
-            <ControlsRow>
-              <MetaActionButton
-                type="button"
-                title="設定"
-                onClick={() => setSettingsOpen(true)}
-              >
-                <Settings size={16} strokeWidth={2.5} />
-                設定
-              </MetaActionButton>
-              <MetaActionButton
-                type="button"
-                disabled={refreshing}
-                onClick={() => refreshApiStatus()}
-              >
-                {refreshing ? (
-                  <CardSpinningIcon>
-                    <Loader2 size={16} />
-                  </CardSpinningIcon>
-                ) : (
-                  <RefreshCw size={16} strokeWidth={2.5} />
-                )}
-                重新整理
-              </MetaActionButton>
-            </ControlsRow>
-          </MetaRow>
-        </MetaCard>
-        {settingsOpen && <SettingsModal onClose={() => setSettingsOpen(false)} />}
-
-        <TableWrap>
-          <Table>
-            <thead>
-              <tr>
-                <th>API</th>
-                <th>整體</th>
-                {ENDPOINTS.map((ep) => (
-                  <th key={ep.key}>{ep.label}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {apis.length === 0 ? (
-                <tr>
-                  <td colSpan={2 + ENDPOINTS.length} style={{ textAlign: 'center', color: 'var(--text-color-secondary)' }}>
-                    首次檢測進行中，請稍候…
-                  </td>
-                </tr>
+      <StatusPanel>
+        <MetaRow>
+          <span>
+            <CheckedAt>上次檢測：{formatCheckedAt(data?.checked_at)}</CheckedAt>
+            每 {intervalMin} 分鐘自動檢測一次，可在「設定」切換鏡像源。
+          </span>
+          <ControlsRow>
+            <MetaActionButton
+              type="button"
+              title="設定"
+              onClick={() => setSettingsOpen(true)}
+            >
+              <Settings size={16} strokeWidth={2.5} />
+              設定
+            </MetaActionButton>
+            <MetaActionButton
+              type="button"
+              disabled={refreshing}
+              onClick={() => refreshApiStatus()}
+            >
+              {refreshing ? (
+                <CardSpinningIcon>
+                  <Loader2 size={16} />
+                </CardSpinningIcon>
               ) : (
-                apis.map((api) => (
-                  <tr key={api.id}>
-                    <td><ApiName>{api.id}</ApiName></td>
-                    <td>
-                      <ApiOverallBadge status={api.overall} />
-                    </td>
-                    {ENDPOINTS.map((ep) => {
-                      const result = api.endpoints?.[ep.key];
-                      if (!result) {
-                        return (
-                          <td key={ep.key}>
-                            <Latency>不支援</Latency>
-                          </td>
-                        );
-                      }
-                      const ok = result.ok;
-                      // Error text is shown as a hover tooltip on the failed status.
-                      const errorDetail = !ok ? result.error : null;
+                <RefreshCw size={16} strokeWidth={2.5} />
+              )}
+              重新整理
+            </MetaActionButton>
+          </ControlsRow>
+        </MetaRow>
+        <Table>
+          <thead>
+            <tr>
+              <th>API</th>
+              <th className="overall">整體</th>
+              {ENDPOINTS.map((ep) => (
+                <th key={ep.key}>{ep.label}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {apis.length === 0 ? (
+              <tr>
+                <td colSpan={2 + ENDPOINTS.length} style={{ textAlign: 'center', color: 'var(--text-color-secondary)' }}>
+                  首次檢測進行中，請稍候…
+                </td>
+              </tr>
+            ) : (
+              apis.map((api) => (
+                <tr key={api.id}>
+                  <td><ApiName>{api.id}</ApiName></td>
+                  <td className="overall">
+                    <ApiOverallBadge status={api.overall} />
+                  </td>
+                  {ENDPOINTS.map((ep) => {
+                    const result = api.endpoints?.[ep.key];
+                    if (!result) {
                       return (
                         <td key={ep.key}>
-                          <EndpointCell>
-                            <StatusRow
-                              $ok={ok}
-                              $hasError={Boolean(errorDetail)}
-                              title={errorDetail || undefined}
-                            >
-                              {ok ? <Check size={14} strokeWidth={2.5} /> : <X size={14} strokeWidth={2.5} />}
-                              {ok ? '正常' : '失敗'}
-                            </StatusRow>
-                            {result.latency_ms != null && (
-                              <Latency>{result.latency_ms} ms</Latency>
-                            )}
-                          </EndpointCell>
+                          <Latency>不支援</Latency>
                         </td>
                       );
-                    })}
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </Table>
-        </TableWrap>
-      </Section>
+                    }
+                    const ok = result.ok;
+                    // Error text is shown as a hover tooltip on the failed status.
+                    const errorDetail = !ok ? result.error : null;
+                    return (
+                      <td key={ep.key}>
+                        <EndpointCell>
+                          <StatusRow
+                            $ok={ok}
+                            $hasError={Boolean(errorDetail)}
+                            title={errorDetail || undefined}
+                          >
+                            {ok ? <Check size={14} strokeWidth={2.5} /> : <X size={14} strokeWidth={2.5} />}
+                            {ok ? '正常' : '失敗'}
+                          </StatusRow>
+                          {result.latency_ms != null && (
+                            <Latency>{result.latency_ms} ms</Latency>
+                          )}
+                        </EndpointCell>
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))
+            )}
+          </tbody>
+        </Table>
+      </StatusPanel>
+      {settingsOpen && <SettingsModal onClose={() => setSettingsOpen(false)} />}
     </PageContent>
   );
 }

@@ -6,7 +6,8 @@ import { useToast } from '../../contexts/ToastContext';
 import { DATA_BACKUP_EXTENSION } from '../../utils/constants';
 import { exportUserData } from '../../utils/dataMigration';
 import { ROUTES } from '../../utils/navigation';
-import { ActionRow, Section, SectionTitle, StepCard } from './styles';
+import { RowPanel } from '../ui/RowPanel';
+import { ActionPanelRow } from './styles';
 
 function ExportContent() {
   const navigate = useNavigate();
@@ -33,35 +34,26 @@ function ExportContent() {
 
   return (
     <PageContent $paddingBottom={48} $paddingBottomMobile={32}>
-      <Section>
-        <SectionTitle>備份資料 — 匯出</SectionTitle>
-
-        <StepCard>
-          <b>匯出備份檔</b>
-          <p>
-            把書架、收藏夾、閱讀紀錄、已下載的章節和替換規則打包成一個 <code>{DATA_BACKUP_EXTENSION}</code> 檔案。
-            資料只存在這個瀏覽器，換裝置、換瀏覽器或清除瀏覽資料前，建議先備份一次。
-          </p>
-          <ActionRow>
-            <GrayButton type="button" onClick={handleExport} disabled={exporting}>
-              {exporting ? '打包中…' : '匯出資料'}
-            </GrayButton>
-          </ActionRow>
-        </StepCard>
-
-        <StepCard>
-          <b>還原備份</b>
-          <ol>
-            <li>把備份檔傳到要使用的裝置。</li>
-            <li>在該裝置打開本站的「匯入資料」頁，上傳備份檔即可。</li>
-          </ol>
-          <ActionRow>
-            <GrayButton type="button" onClick={() => navigate(ROUTES.import)}>
-              前往匯入資料
-            </GrayButton>
-          </ActionRow>
-        </StepCard>
-      </Section>
+      <RowPanel>
+        <ActionPanelRow>
+          <div>
+            <h2>匯出備份檔</h2>
+            <p>
+              把書架、收藏夾、閱讀紀錄、已下載的章節和替換規則打包成一個 <code>{DATA_BACKUP_EXTENSION}</code> 檔案。資料只存在這個瀏覽器，換裝置、換瀏覽器或清除瀏覽資料前，建議先備份一次。
+            </p>
+          </div>
+          <GrayButton type="button" onClick={handleExport} disabled={exporting}>
+            {exporting ? '打包中…' : '匯出資料'}
+          </GrayButton>
+        </ActionPanelRow>
+        <ActionPanelRow>
+          <div>
+            <h2>還原備份</h2>
+            <p>把備份檔傳到要使用的裝置，再在該裝置的「匯入資料」頁上傳即可。</p>
+          </div>
+          <GrayButton type="button" onClick={() => navigate(ROUTES.import)}>匯入資料</GrayButton>
+        </ActionPanelRow>
+      </RowPanel>
     </PageContent>
   );
 }
