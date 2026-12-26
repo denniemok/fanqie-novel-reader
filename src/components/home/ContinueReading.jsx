@@ -1,10 +1,6 @@
-import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import styled from 'styled-components';
 import { ArrowRight } from 'lucide-react';
-import { getReadingHistory } from '../../utils/storage';
-import { directoryCache } from '../../utils/cache';
-import { getChapterTitle } from '../../utils/chapter-helpers';
 import { useBookLoader } from '../../hooks/book/useBookLoader';
 import { resolveBookDisplay } from '../../utils/book/bookInfo';
 import { buildCatalogUrl, buildChapterUrl, buildDefaultDiscoverUrl } from '../../utils/navigation';
@@ -13,6 +9,7 @@ import { useConversionMode } from '../../hooks/useConversionMode';
 import { useConvertedText } from '../../hooks/useConvertedText';
 import BookCoverImg from '../book/BookCoverImg';
 import { PrimaryButton } from '../ui/PrimaryButton';
+import ReadingProgressBar from './ReadingProgressBar';
 
 const Hero = styled.section`
   width: 100%;
@@ -40,6 +37,11 @@ const Meta = styled.p`
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   .chapter { color: var(--text-color); }
 `;
+const Progress = styled.div`
+  width: 100%; max-width: 380px; margin: -10px 0 22px;
+  color: var(--text-color-secondary); font-size: 12px; line-height: 1; font-variant-numeric: tabular-nums;
+  span { display: block; margin-bottom: 10px; }
+`;
 const Cover = styled.img`
   flex-shrink: 0; width: 120px; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--border-radius-xs);
   box-shadow: var(--cover-shadow); background: var(--cover-bg);
@@ -54,38 +56,17 @@ function formatLastRead(timestamp) {
   return `${days} 天前閱讀`;
 }
 
-function pickMostRecentEntry(history) {
-  if (!Array.isArray(history) || history.length === 0) return null;
-  return history.reduce((latest, entry) => {
-    if (!latest) return entry;
-    return (entry.lastReadAt || 0) > (latest.lastReadAt || 0) ? entry : latest;
-  }, null);
-}
-
-function ContinueReading() {
+/** `book` is the most recent item from useRecentBooks, or undefined before anything is read. */
+function ContinueReading({ book }) {
   const navigate = useNavigate();
   const { variant } = useBookDisplayVariant();
   const [conversionMode] = useConversionMode();
-  const [entry, setEntry] = useState(null);
-  useEffect(() => {
-    getReadingHistory().then((history) => setEntry(pickMostRecentEntry(history)));
-  }, []);
+  const { entry, progress } = book ?? {};
   const { bookInfo } = useBookLoader(entry?.bookId, { detailOnly: true });
   const info = bookInfo?.book_info || bookInfo || {};
   const { book_name: bookName, thumb_url: thumbUrl, fallback_thumb_url: fallbackThumbUrl } = resolveBookDisplay(info, variant, entry?.bookId);
   const convertedBookName = useConvertedText(bookName, conversionMode);
-  const [chapterTitle, setChapterTitle] = useState(null);
-  useEffect(() => {
-    if (!entry?.itemId) return undefined;
-    let cancelled = false;
-    // Cache-only lookup: the directory is stored once the book has been opened, so no request is needed.
-    directoryCache.get(entry.bookId).then((directory) => {
-      const item = directory?.item_data_list?.find((it) => String(it.item_id) === String(entry.itemId));
-      if (!cancelled && item) setChapterTitle(getChapterTitle(item));
-    });
-    return () => { cancelled = true; };
-  }, [entry]);
-  const convertedChapterTitle = useConvertedText(chapterTitle, conversionMode);
+  const convertedChapterTitle = useConvertedText(progress?.title, conversionMode);
   const hasHistory = Boolean(entry);
   const handleContinue = () => {
     if (!entry) return navigate(buildDefaultDiscoverUrl());
@@ -94,12 +75,18 @@ function ContinueReading() {
   return (
     <Hero>
       <HeroContent>
-        {hasHistory && <Eyebrow>繼續閱讀</Eyebrow>}
+        {hasHistory && <Eyebrow>上次讀到</Eyebrow>}
         <Heading>{hasHistory ? (convertedBookName || '最近閱讀') : '從一個故事開始'}</Heading>
         <Meta>
           {hasHistory ? formatLastRead(entry.lastReadAt) : '搜尋書名，或貼上書籍網址、書籍 ID。'}
           {hasHistory && convertedChapterTitle && <>：<span className="chapter">{convertedChapterTitle}</span></>}
         </Meta>
+        {progress && (
+          <Progress>
+            <span>{progress.order} / {progress.total} 章</span>
+            <ReadingProgressBar progress={progress} />
+          </Progress>
+        )}
         <PrimaryButton type="button" onClick={handleContinue}>{hasHistory ? '繼續閱讀' : '開始找書'}<ArrowRight aria-hidden /></PrimaryButton>
       </HeroContent>
       {hasHistory && thumbUrl && <BookCoverImg url={thumbUrl} fallbackUrl={fallbackThumbUrl} ImgComponent={Cover} alt="" />}

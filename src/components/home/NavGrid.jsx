@@ -121,7 +121,8 @@ const QUICK_ITEMS = [
   { key: 'download', Icon: Download, title: '下載', desc: '離線閱讀與管理', to: () => ROUTES.download },
 ];
 
-function NavGrid() {
+/** Main destinations, then tools. `children` go between the two groups. */
+function NavGrid({ children }) {
   const navigate = useNavigate();
   return (
     <>
@@ -138,6 +139,7 @@ function NavGrid() {
           ))}
         </QuickGrid>
       </Section>
+      {children}
       <Section $delay={0.26}>
         <SectionTitle>工具與資訊</SectionTitle>
         <UtilityPanel>
