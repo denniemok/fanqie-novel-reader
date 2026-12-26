@@ -58,7 +58,7 @@ function ImportContent() {
           <div>
             <h2>上傳備份檔</h2>
             <p>
-              選擇之前匯出的 <code>{DATA_BACKUP_EXTENSION}</code> 檔案。匯入後，相同書籍的資料會以備份為準更新，本機的閱讀設定不會變更。
+              選擇之前匯出的 <code>{DATA_BACKUP_EXTENSION}</code> 檔案。匯入後，相同的書籍會以備份為準更新，其他書籍和閱讀設定都會保留。
             </p>
             <FileRow>
               <GrayButton type="button" onClick={() => fileInputRef.current?.click()}>

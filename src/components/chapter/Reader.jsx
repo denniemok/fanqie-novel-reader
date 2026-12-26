@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import styled from 'styled-components';
+import EmptyHint from '../ui/EmptyHint';
 import { maybeConvert } from '../../utils/text/zh-convert';
 import { FONT_SIZE_DEFAULT, LINE_HEIGHT_DEFAULT, TEXT_BRIGHTNESS_DEFAULT } from '../../utils/constants';
 import { loadWebFont } from '../../utils/fontLoader';
@@ -78,7 +79,10 @@ function Reader({
     loadWebFont(fontFamily);
   }, [fontFamily]);
 
-  if (!chapterData || !chapterData.content) return null;
+  if (!chapterData) return null;
+  if (!chapterData.content?.trim()) {
+    return <EmptyHint>這一章沒有內容，可能是來源暫時出了問題，請到「閱讀設定」重新整理章節。</EmptyHint>;
+  }
 
   const convertedContent = maybeConvert(chapterData.content, conversionMode);
   const rawTitle = chapterData.novel_data?.title;

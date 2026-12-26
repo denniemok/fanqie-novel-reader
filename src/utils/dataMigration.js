@@ -7,8 +7,9 @@ import {
   DETAIL_CACHE_KEY,
   READING_HISTORY_KEY,
   COLLECTIONS_KEY,
+  REPLACE_RULES_KEY,
 } from './constants';
-import { getAllStoreEntries, importStoreEntries } from './cache';
+import { getAllStoreEntries, getStoreItem, importStoreEntries } from './cache';
 import { triggerFileDownload } from './export/downloadFile';
 
 export function summarizeBackupData(indexedDB = {}) {
@@ -48,12 +49,32 @@ export async function exportUserData() {
 function validateBackupIndexedDB(indexedDB) {
   const history = indexedDB[READING_HISTORY_KEY];
   if (history !== undefined && !Array.isArray(history)) {
-    throw new Error('備份檔中的閱讀記錄格式無效，無法匯入。');
+    throw new Error('備份檔中的閱讀紀錄格式無效，無法匯入。');
   }
   const collections = indexedDB[COLLECTIONS_KEY];
   if (collections !== undefined && !Array.isArray(collections)) {
-    throw new Error('備份檔中的書單格式無效，無法匯入。');
+    throw new Error('備份檔中的收藏夾格式無效，無法匯入。');
   }
+}
+
+// Lists kept as one stored value each, with the field that identifies an item.
+const LIST_ID_FIELDS = {
+  [READING_HISTORY_KEY]: 'bookId',
+  [COLLECTIONS_KEY]: 'id',
+  [REPLACE_RULES_KEY]: 'from',
+};
+
+/** The backup wins for items in both; items only on this device are kept after them. */
+async function mergeWithLocalLists(indexedDB) {
+  const merged = { ...indexedDB };
+  for (const [key, idField] of Object.entries(LIST_ID_FIELDS)) {
+    const local = await getStoreItem(key);
+    if (Array.isArray(indexedDB[key]) && Array.isArray(local)) {
+      const ids = new Set(indexedDB[key].map((item) => item[idField]));
+      merged[key] = [...indexedDB[key], ...local.filter((item) => !ids.has(item[idField]))];
+    }
+  }
+  return merged;
 }
 
 function parseBackupFile(text) {
@@ -87,7 +108,7 @@ export async function importUserData(file) {
 
   const text = await file.text();
   const data = parseBackupFile(text);
-  const indexedCount = await importStoreEntries(data.indexedDB);
+  const indexedCount = await importStoreEntries(await mergeWithLocalLists(data.indexedDB));
   const summary = summarizeBackupData(data.indexedDB);
   return {
     ...summary,
