@@ -89,6 +89,8 @@ async function convertHeicBlobToJpeg(blob) {
 
 async function fetchAndConvertHeicToJpeg(url) {
   const blob = await fetchCoverBlob(url);
+  // The CDN answers some .heic URLs with a plain JPEG, which heic2any refuses to convert.
+  if (blob.type === 'image/jpeg') return blob;
   return convertHeicBlobToJpeg(blob);
 }
 
