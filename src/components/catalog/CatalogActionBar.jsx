@@ -25,7 +25,7 @@ function CatalogActionBar({
         aria-pressed={downloadingAll}
       />
       <BookToolButton icon={FileText} label="匯出書籍" onClick={onExportBook} />
-      <BookToolButton icon={RefreshCw} label="刷新目錄" onClick={onRefresh} />
+      <BookToolButton icon={RefreshCw} label="重新整理目錄" onClick={onRefresh} />
       <BookToolButton icon={MessageCircle} label="查看評論" onClick={() => navigate(buildCommentsUrl(bookId))} />
     </>
   );

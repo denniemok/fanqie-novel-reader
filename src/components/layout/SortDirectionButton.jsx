@@ -6,11 +6,11 @@ function SortDirectionButton({ sortDirection, onToggle }) {
     <SortTrailingBtn
       type="button"
       onClick={onToggle}
-      title={sortDirection === 'desc' ? '由高到低（點擊切換）' : '由低到高（點擊切換）'}
-      aria-label={sortDirection === 'desc' ? '降序排列' : '升序排列'}
+      title={sortDirection === 'desc' ? '由高到低（點選切換）' : '由低到高（點選切換）'}
+      aria-label={sortDirection === 'desc' ? '遞減排序' : '遞增排序'}
     >
       {sortDirection === 'desc' ? <ArrowDownZA /> : <ArrowUpAZ />}
-      <BtnLabel>{sortDirection === 'desc' ? '降序' : '升序'}</BtnLabel>
+      <BtnLabel>{sortDirection === 'desc' ? '遞減' : '遞增'}</BtnLabel>
     </SortTrailingBtn>
   );
 }

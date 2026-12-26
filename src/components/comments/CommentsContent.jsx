@@ -149,7 +149,7 @@ function CommentsContent({
         {pageLoading ? (
           <ListLoading>載入中…</ListLoading>
         ) : comments.length === 0 ? (
-          <EmptyHint>暫無評論</EmptyHint>
+          <EmptyHint>目前沒有評論</EmptyHint>
         ) : (
           <CommentList>
               {comments.map((item, idx) => (

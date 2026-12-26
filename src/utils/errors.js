@@ -34,11 +34,11 @@ export function formatErrorMessage(error, defaultMessage) {
   }
 
   if (error.status === 403) {
-    return `請求過於頻繁，您已被暫時封禁 ${AUTO_BAN_DURATION_MINUTES} 分鐘，請稍後再試。`;
+    return `請求過於頻繁，您已被暫時封鎖 ${AUTO_BAN_DURATION_MINUTES} 分鐘，請稍後再試。`;
   }
 
   if (msg.includes('timed out')) {
-    return `請求超時，請稍後再試。`;
+    return `請求逾時，請稍後再試。`;
   }
   if (msg.includes('Invalid book ID') || msg.includes('book not found')) {
     return '書籍 ID 無效或找不到該書籍，請檢查後重試。';

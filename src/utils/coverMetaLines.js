@@ -23,7 +23,7 @@ export function getCoverMetaEntries(sortBy, {
     case 'chapters':
       return [{
         key: 'chapters',
-        text: chapterCount ? `共 ${chapterCount} 章節` : '暫無章節資訊',
+        text: chapterCount ? `共 ${chapterCount} 章節` : '沒有章節資訊',
       }];
     case 'words':
       return (convertedWordCount || wordCount)

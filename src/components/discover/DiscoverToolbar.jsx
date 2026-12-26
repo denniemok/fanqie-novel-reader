@@ -121,8 +121,8 @@ function DiscoverToolbar({
           </ScrollableSecondaryTabBar>
           <SecondaryRefreshBtn
             type="button"
-            title="刷新列表"
-            aria-label="刷新列表"
+            title="重新整理清單"
+            aria-label="重新整理清單"
             disabled={loading}
             onClick={onRefresh}
           >

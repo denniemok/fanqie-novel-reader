@@ -21,7 +21,7 @@ const NoticePanel = styled(RowPanel)`
 `;
 
 function NoticeBoard({ announcements }) {
-  if (!announcements.length) return <EmptyHint>暫無公告</EmptyHint>;
+  if (!announcements.length) return <EmptyHint>目前沒有公告</EmptyHint>;
 
   return (
     <NoticePanel>

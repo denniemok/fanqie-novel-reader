@@ -15,10 +15,10 @@ const GUIDE_ITEMS = [
   },
   {
     tag: '單章下載',
-    body: `手動點擊單章下載時，最多可以同時下載 ${MAX_CONCURRENT_DOWNLOADS} 章，不同書也可以一起下。`,
+    body: `手動點選單章下載時，最多可以同時下載 ${MAX_CONCURRENT_DOWNLOADS} 章，不同書也可以一起下。`,
   },
   {
-    tag: '速率限制',
+    tag: '流量限制',
     body: `為了讓大家都能順暢使用，每分鐘最多請求 ${RATE_LIMIT_RPM} 次。使用「下載全部」時，每批會稍微休息 ${batchCooldownSec} 秒。`,
   },
   {

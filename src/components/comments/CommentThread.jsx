@@ -125,7 +125,7 @@ const HiddenReplyHint = styled.p`
 // Score may arrive as a string or a number; 0 is treated as "no rating" (暫無).
 function formatScore(score) {
   if (score === undefined || score === null || score === '') return null;
-  return score === '0' || score === 0 ? '暫無' : score;
+  return score === '0' || score === 0 ? '尚無' : score;
 }
 
 // digg_count is the like count; hide it when missing or zero.

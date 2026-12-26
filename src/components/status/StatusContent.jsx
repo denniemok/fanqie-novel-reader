@@ -144,7 +144,7 @@ const Latency = styled.span`
 `;
 
 function formatCheckedAt(iso) {
-  if (!iso) return '尚未檢測';
+  if (!iso) return '尚未檢查';
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '—';
   return date.toLocaleString('zh-TW', {
@@ -176,8 +176,8 @@ function StatusContent() {
       <StatusPanel>
         <MetaRow>
           <span>
-            <CheckedAt>上次檢測：{formatCheckedAt(data?.checked_at)}</CheckedAt>
-            每 {intervalMin} 分鐘自動檢測一次，可在「設定」切換鏡像源。
+            <CheckedAt>上次檢查：{formatCheckedAt(data?.checked_at)}</CheckedAt>
+            每 {intervalMin} 分鐘自動檢查一次，可在「設定」切換鏡像站。
           </span>
           <ControlsRow>
             <MetaActionButton
@@ -218,7 +218,7 @@ function StatusContent() {
             {apis.length === 0 ? (
               <tr>
                 <td colSpan={2 + ENDPOINTS.length} style={{ textAlign: 'center', color: 'var(--text-color-secondary)' }}>
-                  首次檢測進行中，請稍候…
+                  正在進行第一次檢查，請稍候…
                 </td>
               </tr>
             ) : (

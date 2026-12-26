@@ -8,18 +8,18 @@ function ListGridViewToggle({ viewMode, onViewModeChange }) {
         type="button"
         $active={viewMode === 'list'}
         onClick={() => onViewModeChange('list')}
-        title="列表視圖"
-        aria-label="列表視圖"
+        title="清單檢視"
+        aria-label="清單檢視"
       >
         <LayoutList />
-        <BtnLabel>列表</BtnLabel>
+        <BtnLabel>清單</BtnLabel>
       </ToggleBtn>
       <ToggleBtn
         type="button"
         $active={viewMode === 'grid'}
         onClick={() => onViewModeChange('grid')}
-        title="格狀視圖"
-        aria-label="格狀視圖"
+        title="格狀檢視"
+        aria-label="格狀檢視"
       >
         <Grid2X2 />
         <BtnLabel>格狀</BtnLabel>

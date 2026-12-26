@@ -33,7 +33,7 @@ function Terms() {
           </PanelRow>
           <PanelRow as="section">
             <SectionTitle>內容來源與著作權</SectionTitle>
-            <Paragraph>本站內容取自第三方公開 API，僅供個人閱讀時顯示與繁簡轉換。章節可按需要暫存於本機，以便離線閱讀或匯出個人備份。本專案不會在伺服器託管小說原文，亦不作任何商業再散佈。所有小說內容之著作權均歸原作者及番茄小說所有，請支持正版閱讀。</Paragraph>
+            <Paragraph>本站內容取自第三方公開 API，僅供個人閱讀時顯示與繁簡轉換。章節可按需要暫存於本機，以便離線閱讀或匯出個人備份。本專案不會在伺服器存放小說原文，亦不作任何商業再散佈。所有小說內容之著作權均歸原作者及番茄小說所有，請支持正版閱讀。</Paragraph>
           </PanelRow>
           <PanelRow as="section">
             <SectionTitle>隱私與資料儲存</SectionTitle>

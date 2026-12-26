@@ -30,7 +30,7 @@ export async function fetchBookDetailAndDirectory(bookId, { forceRefresh = false
     dirSettled,
     directoryCache,
     bookId,
-    '獲取書籍目錄失敗',
+    '取得書籍目錄失敗',
     { item_data_list: [] },
   );
 
@@ -38,7 +38,7 @@ export async function fetchBookDetailAndDirectory(bookId, { forceRefresh = false
     detailSettled,
     detailCache,
     bookId,
-    '獲取書籍詳情失敗',
+    '取得書籍詳情失敗',
     {},
   );
 
@@ -56,7 +56,7 @@ export async function fetchBookDetailAndDirectory(bookId, { forceRefresh = false
     !hadDirectoryCache &&
     !(bookData.item_data_list?.length)
   ) {
-    throw dirSettled.reason ?? new Error('獲取書籍目錄失敗，請檢查 bookId 是否正確，或者稍後再試。');
+    throw dirSettled.reason ?? new Error('取得書籍目錄失敗，請檢查 bookId 是否正確，或者稍後再試。');
   }
 
   const merged = {

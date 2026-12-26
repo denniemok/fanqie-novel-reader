@@ -300,7 +300,7 @@ function DiscoverBooks({ conversionMode = 'tw' }) {
       )}
 
       {showDiscoverContent && !loading && !error && books.length === 0 && (
-        <EmptyHint>暫無書籍</EmptyHint>
+        <EmptyHint>目前沒有書籍</EmptyHint>
       )}
 
       {showListContent && !loading && !error && books.length > 0 && filteredBooks.length === 0 && (

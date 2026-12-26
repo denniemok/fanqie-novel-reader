@@ -7,9 +7,9 @@ import { formatErrorMessage } from '../../utils/errors';
 
 function handleBookError(err, setError) {
   if (err.name === 'AbortError') return;
-  console.error('獲取書籍資訊失敗：', err);
+  console.error('取得書籍資訊失敗：', err);
   setError(
-    formatErrorMessage(err, '獲取書籍資訊失敗，請檢查 bookId 是否正確，或者稍後再試。')
+    formatErrorMessage(err, '取得書籍資訊失敗，請檢查 bookId 是否正確，或者稍後再試。')
   );
 }
 
@@ -39,8 +39,8 @@ export function useBookLoader(bookId, { detailOnly = false, bookDataVersion = 0 
       .then((result) => applyDirectoryLoadResult(result, setBookInfo, setError, notifyWarning))
       .catch((err) => {
         if (err.name === 'AbortError') return;
-        console.error('獲取書籍資訊失敗：', err);
-        const msg = formatErrorMessage(err, '獲取書籍資訊失敗，請檢查 bookId 是否正確，或者稍後再試。');
+        console.error('取得書籍資訊失敗：', err);
+        const msg = formatErrorMessage(err, '取得書籍資訊失敗，請檢查 bookId 是否正確，或者稍後再試。');
         if (forceRefresh) {
           // Refresh failed — keep displaying the existing catalog and notify via toast.
           notifyWarning(msg);

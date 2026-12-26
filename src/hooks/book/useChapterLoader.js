@@ -67,8 +67,8 @@ export function useChapterLoader(itemId, bookId) {
       .catch((err) => {
         if (err.name === 'AbortError') return;
         if (requestId !== requestIdRef.current) return;
-        console.error('獲取章節內容失敗:', itemId, err);
-        const msg = formatErrorMessage(err, '獲取章節內容失敗，來到沒有內容的荒原，請返回目錄重試！');
+        console.error('取得章節內容失敗:', itemId, err);
+        const msg = formatErrorMessage(err, '取得章節內容失敗，來到沒有內容的荒原，請返回目錄重試！');
         if (forceRefresh && hasDataRef.current) {
           // Refresh failed but the reader already has content — keep it visible
           // and inform the user via a non-destructive warning toast.

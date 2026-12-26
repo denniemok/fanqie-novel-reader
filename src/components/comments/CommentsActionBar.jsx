@@ -10,7 +10,7 @@ function CommentsActionBar({ bookId, onRefresh }) {
 
   return (
     <>
-      <BookToolButton icon={RefreshCw} label="刷新評論" onClick={onRefresh} />
+      <BookToolButton icon={RefreshCw} label="重新整理評論" onClick={onRefresh} />
       {bookId && (
         <BookToolButton
           icon={List}

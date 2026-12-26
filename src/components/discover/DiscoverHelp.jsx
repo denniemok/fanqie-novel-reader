@@ -110,7 +110,7 @@ function DiscoverHelp({ embedded = false }) {
         </LinkButtonRow>
       </HelpCard>
       <HelpCard>
-        <h3>獲取書籍 ID</h3>
+        <h3>取得書籍 ID</h3>
         <p>在小說詳情頁的網址中找到那一串數字：</p>
         <div className="code-box">
           https://fanqienovel.com/page/<span>123456789</span>?...

@@ -160,7 +160,7 @@ function PageBar({
   const sortButton = (
     <NavButton
       type="button"
-      title={sortOrder === 'ascending' ? '升序排列' : '降序排列'}
+      title={sortOrder === 'ascending' ? '遞增排序' : '遞減排序'}
       onClick={onSortChange}
       style={sortOrder === 'descending' ? { color: 'var(--accent-color)' } : undefined}
     >

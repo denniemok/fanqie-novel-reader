@@ -193,7 +193,7 @@ function BookshelfToolbar({
                   aria-pressed={reorderMode}
                 >
                   <Hand />
-                  <BtnLabel>調序</BtnLabel>
+                  <BtnLabel>調整順序</BtnLabel>
                 </SortTrailingBtn>
               ) : null}
             </SortUnit>

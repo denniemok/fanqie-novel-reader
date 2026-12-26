@@ -308,7 +308,7 @@ function DownloadProgress({ conversionMode = 'tw' }) {
                     </GrayButton>
                   )}
                   <GrayButton type="button" onClick={dismissDownloadAll}>
-                    清除記錄
+                    清除紀錄
                   </GrayButton>
                 </>
               )}
@@ -322,7 +322,7 @@ function DownloadProgress({ conversionMode = 'tw' }) {
               </CardSpinningIcon>
               <BookMeta>
                 <TitleText>手動章節下載</TitleText>
-                <BookId>這是您手動點擊的單章下載</BookId>
+                <BookId>這是您手動點選的單章下載</BookId>
               </BookMeta>
             </BookRow>
             <StatusLine>

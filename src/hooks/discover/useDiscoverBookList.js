@@ -69,7 +69,7 @@ export function useDiscoverBookList({
       })
       .catch((err) => {
         if (err.name === 'AbortError') return;
-        console.error('獲取書籍列表失敗:', activePrimary, activeSecondary, err);
+        console.error('取得書籍清單失敗:', activePrimary, activeSecondary, err);
         setError(formatErrorMessage(err, PRIMARY_ERROR_MESSAGES[activePrimary]));
         setLoading(false);
       });

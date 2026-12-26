@@ -61,8 +61,8 @@ function BookshelfManageActionBar({
             type="button"
             disabled={selectedCount === 0}
             onClick={onDeselectAll}
-            title="全不選"
-            aria-label="全不選"
+            title="取消全選"
+            aria-label="取消全選"
           >
             <SquareX />
           </BookshelfManageSelectionButton>
@@ -106,8 +106,8 @@ function BookshelfManageActionBar({
           $variant="refresh"
           disabled={selectedCount === 0 || isRefreshing}
           onClick={onBulkRefresh}
-          title="刷新目錄與書籍資料"
-          aria-label="刷新目錄與書籍資料"
+          title="重新整理目錄與書籍資料"
+          aria-label="重新整理目錄與書籍資料"
         >
           {isRefreshing ? (
             <CardSpinningIcon><Loader2 size={18} /></CardSpinningIcon>

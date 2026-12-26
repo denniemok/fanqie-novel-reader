@@ -7,7 +7,7 @@ export const HOMEPAGE_SECTIONS = new Set(['realtime', 'guess']);
 
 export const PRIMARY_TABS = [
   { id: PRIMARY_TAB_SEARCH, label: '搜尋' },
-  { id: PRIMARY_TAB_RANK, label: '榜單' },
+  { id: PRIMARY_TAB_RANK, label: '排行榜' },
   { id: PRIMARY_TAB_RECOMMEND, label: '推薦' },
   { id: PRIMARY_TAB_OTHERS, label: '其他' },
 ];
@@ -16,9 +16,9 @@ export const PRIMARY_TAB_IDS = new Set(PRIMARY_TABS.map((tab) => tab.id));
 
 export const RANK_SECONDARY_TABS = [
   { id: 'recommend', label: '推薦榜' },
-  { id: 'finished', label: '完本榜' },
+  { id: 'finished', label: '完結榜' },
   { id: 'new', label: '新書榜' },
-  { id: 'chasing', label: '追更榜' },
+  { id: 'chasing', label: '連載榜' },
   { id: 'darkhorse', label: '黑馬榜' },
   { id: 'peak', label: '巔峰榜' },
   { id: 'reading', label: '閱讀榜' },
@@ -41,8 +41,8 @@ export const DEFAULT_SECONDARY_BY_PRIMARY = {
 
 export const PRIMARY_ERROR_MESSAGES = {
   [PRIMARY_TAB_SEARCH]: '搜尋失敗，請稍後再試。',
-  [PRIMARY_TAB_RANK]: '獲取榜單失敗，請稍後再試。',
-  [PRIMARY_TAB_RECOMMEND]: '獲取推薦失敗，請稍後再試。',
+  [PRIMARY_TAB_RANK]: '無法取得排行榜，請稍後再試。',
+  [PRIMARY_TAB_RECOMMEND]: '無法取得推薦書籍，請稍後再試。',
 };
 
 export function resolveDiscoverRoute(tab, section) {

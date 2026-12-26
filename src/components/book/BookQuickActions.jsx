@@ -2,7 +2,7 @@ import { FolderInput, FolderMinus, Download, FileText, RefreshCw, Trash2, Loader
 import { CardActionButton, CardSpinningIcon } from './CardActionButton';
 
 export function getDeleteLocalDataLabel() {
-  return '刪除此書的本地資料';
+  return '刪除此書的本機資料';
 }
 
 export function getRemoveFromCollectionLabel() {
@@ -87,8 +87,8 @@ export function BookQuickActions({
         $variant="refresh"
         disabled={isRefreshing}
         onClick={wrapClick((e) => (onRefreshClick ?? refetch)(e, bookId))}
-        title="刷新目錄與書籍資料"
-        aria-label="刷新目錄與書籍資料"
+        title="重新整理目錄與書籍資料"
+        aria-label="重新整理目錄與書籍資料"
       >
         {isRefreshing ? (
           <CardSpinningIcon><Loader2 size={18} /></CardSpinningIcon>
