@@ -5,7 +5,6 @@ import SimpleTextModal from '../ui/SimpleTextModal';
 import { formatExpandedAbstract } from '../../utils/text/text';
 import { useConvertedText } from '../../hooks/useConvertedText';
 import { buildDiscoverUrl } from '../../utils/navigation';
-import { inkWash } from '../../utils/styled/inkWash';
 import { resolveBookDisplay } from '../../utils/book/bookInfo';
 import { useBookDisplayVariant } from '../../contexts/BookDisplayVariantContext';
 import BookCoverImg from './BookCoverImg';
@@ -25,8 +24,6 @@ const InfoWrapper = styled.div`
   border: var(--retro-border-width) solid var(--border-color);
   border-radius: var(--border-radius);
 
-  &:not(.variant-compact) { ${inkWash('wash-mountain')} }
-
   @media (max-width: 480px) {
     padding: 20px 16px;
     gap: 16px;
@@ -38,20 +35,6 @@ const InfoWrapper = styled.div`
     row-gap: 16px;
 
     @media (max-width: 480px) { row-gap: 16px; }
-  }
-
-  &.variant-card {
-    border-bottom: none;
-    border: var(--retro-border-width) solid var(--border-color);
-    border-radius: var(--border-radius);
-    margin-bottom: 24px;
-    padding: 24px;
-    gap: 20px;
-
-    @media (max-width: 480px) {
-      padding: 16px;
-      gap: 16px;
-    }
   }
 
   &.variant-compact {
@@ -91,20 +74,6 @@ const CoverWrapper = styled.div`
     img {
       width: 110px;
       height: 147px;
-    }
-  }
-
-  .variant-card & {
-    img {
-      width: 80px;
-      height: 107px;
-    }
-
-    @media (max-width: 480px) {
-      img {
-        width: 60px;
-        height: 80px;
-      }
     }
   }
 
@@ -163,16 +132,6 @@ const CoverPlaceholder = styled.div`
   @media (max-width: 480px) {
     width: 110px;
     height: 147px;
-  }
-
-  .variant-card & {
-    width: 80px;
-    height: 107px;
-
-    @media (max-width: 480px) {
-      width: 60px;
-      height: 80px;
-    }
   }
 
   .variant-compact & {
@@ -433,7 +392,7 @@ const ActionRow = styled.div`
  * Book header: cover, title, author, tags, abstract and meta tags, with text run
  * through zh conversion. Used full-size on Catalog and Comments, and as
  * `variant="compact"` inside the bookshelf and discover list cards.
- * `variant`: undefined (full card), 'card' (smaller cover) or 'compact' (no frame, one-line clamps).
+ * `variant`: undefined (full card) or 'compact' (no frame, one-line clamps).
  * `progress`: optional reading progress (see getReadingProgress), shown on the cover in place of the chapter count.
  * `action`: optional buttons rendered as a full-width row under the info; ignored when compact.
  */
@@ -465,8 +424,7 @@ function BookInfo({ bookInfo, conversionMode = 'tw', variant, action, progress, 
   if (!book_name && !author) return null;
 
   const hasAction = !isCompact && Boolean(action);
-  const variantClass = variant === 'card' ? 'variant-card' : variant === 'compact' ? 'variant-compact' : '';
-  const wrapperClass = [variantClass, hasAction && 'has-action'].filter(Boolean).join(' ');
+  const wrapperClass = [isCompact && 'variant-compact', hasAction && 'has-action'].filter(Boolean).join(' ');
   // Compact BookInfo sits inside a clickable list card; keep taps and swipes on the
   // scrollable meta row from bubbling up and opening the book.
   const scrollCaptureProps = isCompact

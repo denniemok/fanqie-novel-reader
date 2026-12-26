@@ -12,7 +12,6 @@ import ChapterCacheStatus from './ChapterCacheStatus';
 import PageBar from './PageBar';
 import ChapterSearchInput from './ChapterSearchInput';
 import { useChapterSearch } from '../../hooks/book/useChapterSearch';
-import { inkWash } from '../../utils/styled/inkWash';
 import { catalogDividerBottom, catalogPanelShell } from '../../utils/styled/retro';
 import {
   CHAPTERS_PER_PAGE,
@@ -34,7 +33,6 @@ const DisabledLinkSpan = styled.span`
 
 const CatalogPanel = styled.section`
   ${catalogPanelShell}
-  ${inkWash('wash-bamboo', { size: 'auto 420px', position: 'right top' })}
 `;
 
 const SearchArea = styled.div`
@@ -253,7 +251,7 @@ function ChapterActions({ item, bookId, manageMode, onChapterDeleted }) {
 
   const getActionTitle = () => {
     if (downloading) return '下載中';
-    if (cached) return '刷新章節';
+    if (cached) return '重新整理章節';
     return '下載';
   };
 
