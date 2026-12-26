@@ -171,11 +171,9 @@ const TitleBlock = styled.div`
   width: 100%;
 
   .variant-compact & h1 {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 1;
     align-self: stretch;
     overflow: hidden;
+    text-overflow: ellipsis;
     color: var(--text-color);
     font-size: 19px;
     font-weight: 600;
@@ -328,7 +326,7 @@ function TagLink({ tag, conversionMode }) {
   );
 }
 
-const MetaRow = styled.div`
+export const MetaRow = styled.div`
   display: flex;
   flex-wrap: wrap;
   gap: 8px;

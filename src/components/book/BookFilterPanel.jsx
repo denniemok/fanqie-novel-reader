@@ -78,14 +78,22 @@ const ToggleBtn = styled.button`
     border-color: var(--border-strong);
   }
 
-  /* Phones: icon + count only, like the other toolbar buttons, so it shares a row with sort and view. */
+  /* Phones: trimmed so it shares a row with sort and view. */
   @media (max-width: 480px) {
     gap: 4px;
     padding: 0 10px;
 
-    .label,
     .paren,
     svg.chevron {
+      display: none;
+    }
+  }
+
+  /* Very narrow: the word stays, the count goes. */
+  @media (max-width: 374px) {
+    padding: 0 5px;
+
+    .count {
       display: none;
     }
   }
@@ -327,9 +335,9 @@ function BookFilterPanel({
           title="篩選"
         >
           <SlidersHorizontal aria-hidden />
-          <span className="label">篩選</span>
+          篩選
           {filteredCount != null && (
-            <span>
+            <span className="count">
               <span className="paren">(</span>
               {filteredCount}
               <span className="paren">)</span>

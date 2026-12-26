@@ -48,7 +48,7 @@ import {
   bookMatchesFilters,
 } from '../../utils/book/bookFilters';
 import { ALL_TAB } from './constants';
-import { Wrapper, ReorderHint } from './styles';
+import { Wrapper, ReorderHint, MANAGE_BAR_CLEARANCE } from './styles';
 
 // ── Main component ────────────────────────────────────────────────────────────
 
@@ -237,13 +237,7 @@ function BookshelfContent({ conversionMode = 'tw' }) {
 
   const goToCatalog = useCallback((bookId) => navigate(buildCatalogUrl(bookId)), [navigate]);
 
-  const handleReorderModeToggle = () => {
-    setReorderMode((v) => {
-      const next = !v;
-      if (next) setManageMode(false);
-      return next;
-    });
-  };
+  const handleReorderModeToggle = () => setReorderMode((v) => !v);
 
   const handleManageModeToggle = () => {
     if (!manageMode) {
@@ -263,13 +257,9 @@ function BookshelfContent({ conversionMode = 'tw' }) {
     });
   }, []);
 
-  const handleSelectAll = useCallback(() => {
-    setSelectedBookIds(new Set(selectableBookIds));
-  }, [selectableBookIds]);
-
-  const handleDeselectAll = useCallback(() => {
-    setSelectedBookIds(new Set());
-  }, []);
+  const handleSelectAllToggle = () => {
+    setSelectedBookIds(new Set(allBooksSelected ? [] : selectableBookIds));
+  };
 
   useEffect(() => {
     if (!manageMode) {
@@ -546,15 +536,14 @@ function BookshelfContent({ conversionMode = 'tw' }) {
   }, [canReorder]);
 
   const handleReorder = activeTab === ALL_TAB ? handleHistoryReorder : handleCollectionReorder;
-  const manageBarVisible = manageMode && !reorderMode;
 
   return (
     // Extra bottom padding keeps the last row clear of the fixed manage action bar.
     <Wrapper
       key={refreshKey}
       $gap={24}
-      $paddingBottom={manageBarVisible ? 124 : undefined}
-      $paddingBottomMobile={manageBarVisible ? 116 : undefined}
+      $paddingBottom={manageMode ? MANAGE_BAR_CLEARANCE : undefined}
+      $paddingBottomMobile={manageMode ? MANAGE_BAR_CLEARANCE : undefined}
     >
       {!dataLoaded ? (
         <EmptyHint>載入中…</EmptyHint>
@@ -579,9 +568,12 @@ function BookshelfContent({ conversionMode = 'tw' }) {
             onReorderModeToggle={handleReorderModeToggle}
             manageMode={manageMode}
             onManageModeToggle={handleManageModeToggle}
+            selectedCount={selectedBookIds.size}
+            allBooksSelected={allBooksSelected}
+            canSelectAll={selectableBookIds.length > 0}
+            onSelectAllToggle={handleSelectAllToggle}
             viewMode={viewMode}
             onViewModeChange={handleViewModeChange}
-            navigate={navigate}
             filterCategories={filterCategories}
             bookFilters={bookFilters}
             onBookFiltersChange={setBookFilters}
@@ -599,10 +591,6 @@ function BookshelfContent({ conversionMode = 'tw' }) {
                 ? '拖曳書籍上方的握把以調整順序，完成後再次點選「調整順序」退出'
                 : '拖曳書籍左側的握把以調整順序，完成後再次點選「調整順序」退出'}
             </ReorderHint>
-          )}
-
-          {manageMode && !reorderMode && (
-            <ReorderHint>點選書籍以選取，使用下方工具列進行管理，完成後再次點選「管理」退出</ReorderHint>
           )}
 
           <BookshelfBookList
@@ -633,14 +621,10 @@ function BookshelfContent({ conversionMode = 'tw' }) {
             onDiscover={() => navigate(buildDefaultDiscoverUrl())}
           />
 
-          {manageBarVisible && (
+          {manageMode && (
             <BookshelfManageActionBar
               activeTab={activeTab}
               selectedCount={selectedBookIds.size}
-              allBooksSelected={allBooksSelected}
-              selectableBookIds={selectableBookIds}
-              onSelectAll={handleSelectAll}
-              onDeselectAll={handleDeselectAll}
               onBulkAddToCollection={handleBulkAddToCollection}
               onGoToDownload={handleGoToDownload}
               onGoToExport={handleGoToExport}
@@ -648,7 +632,6 @@ function BookshelfContent({ conversionMode = 'tw' }) {
               onBulkDelete={handleBulkDelete}
               onBulkDeleteLocalData={handleBulkDeleteLocalData}
               isRefreshing={refreshingBookIds.size > 0}
-              onExitManageMode={handleManageModeToggle}
             />
           )}
 

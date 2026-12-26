@@ -34,8 +34,3 @@ export const chapterBottomBar = (contentHeight = 56) => css`
   height: ${contentHeight}px;
   ${safeAreaInsetBottom}
 `;
-
-/** Floating controls above the bottom edge (manage bar, FABs). */
-export const floatingBottom = (gap = '16px') => css`
-  bottom: calc(${gap} + var(--safe-area-bottom, env(safe-area-inset-bottom, 0px)));
-`;

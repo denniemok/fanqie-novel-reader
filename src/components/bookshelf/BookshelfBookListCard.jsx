@@ -1,6 +1,6 @@
 import styled from 'styled-components';
 import { GripVertical, Loader2, Check } from 'lucide-react';
-import BookInfo from '../book/BookInfo';
+import BookInfo, { MetaRow } from '../book/BookInfo';
 import { useBookshelfBookCard } from '../../hooks/bookshelf/useBookshelfBookCard';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { shimmerStyle } from '../../utils/styled/animations';
@@ -15,6 +15,7 @@ import {
   CARD_ACTION_FOOTER_MEDIA_QUERY,
 } from '../layout/CardActionBarLayout';
 import BookRefreshError from '../book/BookRefreshError';
+import { selectableCard, SelectionMark } from './styles';
 
 const SkeletonCard = styled.div`
   display: flex;
@@ -76,10 +77,7 @@ const Card = styled.div`
   pointer-events: ${(p) => (p.$disabled ? 'none' : 'auto')};
   opacity: ${(p) => (p.$disabled ? 0.7 : 1)};
 
-  ${(p) => p.$selected && `
-    border-color: var(--accent-color);
-    box-shadow: 0 0 0 1px var(--accent-color);
-  `}
+  ${selectableCard}
 
   ${(p) => p.$isDragging && `
     outline: 1px dashed var(--accent-color);
@@ -100,6 +98,11 @@ const CardBody = styled.div`
   min-width: 0;
   padding: 20px;
   gap: 20px;
+
+  /* A long date tag must not stretch the row past a narrow card. */
+  ${MetaRow} {
+    max-width: 100%;
+  }
 
   @media (max-width: 480px) {
     padding: 16px;
@@ -143,26 +146,15 @@ const DragHandle = styled.div`
   }
 `;
 
-const SelectionBadge = styled.div`
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  z-index: 11;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
+const SelectionColumn = styled.div`
   display: flex;
   align-items: center;
-  justify-content: center;
-  border: 2px solid ${(p) => (p.$selected ? 'var(--accent-color)' : 'var(--border-color)')};
-  background: ${(p) => (p.$selected ? 'var(--accent-color)' : 'var(--background-color2)')};
-  color: var(--text-on-accent);
-  pointer-events: none;
+  flex-shrink: 0;
+  padding-left: 16px;
 
-  svg {
-    width: 14px;
-    height: 14px;
-    opacity: ${(p) => (p.$selected ? 1 : 0)};
+  /* The body's own padding is the gap to the cover. */
+  @media (max-width: 480px) {
+    padding-left: 12px;
   }
 `;
 
@@ -198,7 +190,7 @@ function BookshelfBookListCard({
     bookInfo,
     isLoading,
     isRefreshing,
-    handleCardClick,
+    cardProps,
     showItemActions,
     actionProps,
   } = useBookshelfBookCard({
@@ -207,7 +199,9 @@ function BookshelfBookListCard({
     bulkRefreshing,
     reorderMode,
     selectionMode,
+    isSelected,
     onToggleSelect,
+    conversionMode,
     canClick,
     onClick,
     showActions,
@@ -243,7 +237,7 @@ function BookshelfBookListCard({
 
   return (
     <Card
-      onClick={handleCardClick}
+      {...cardProps}
       $disabled={isRefreshing}
       $isDragging={isDragging}
       $still={reorderMode || isDragging}
@@ -261,9 +255,11 @@ function BookshelfBookListCard({
           </DragHandle>
         )}
         {selectionMode && (
-          <SelectionBadge $selected={isSelected} aria-hidden>
-            <Check />
-          </SelectionBadge>
+          <SelectionColumn>
+            <SelectionMark $selected={isSelected} aria-hidden>
+              <Check />
+            </SelectionMark>
+          </SelectionColumn>
         )}
         {showItemActions && !useActionFooter && (
           <CardActionOverlay {...cardActionBarHandlers}>

@@ -1,11 +1,11 @@
 import { FolderInput, FolderMinus, Download, FileText, RefreshCw, Trash2, Loader2 } from 'lucide-react';
 import { CardActionButton, CardSpinningIcon } from './CardActionButton';
 
-export function getDeleteLocalDataLabel() {
+function getDeleteLocalDataLabel() {
   return '刪除此書的本機資料';
 }
 
-export function getRemoveFromCollectionLabel() {
+function getRemoveFromCollectionLabel() {
   return '從收藏夾移除';
 }
 
@@ -14,8 +14,8 @@ export function getDeleteActionLabel(isAllTab) {
 }
 
 /**
- * Renders per-book quick action buttons for card overlays and manage bars.
- * Accepts any button component that supports CardActionButton props (e.g. ManageBarButton).
+ * Renders per-book quick action buttons for card overlays.
+ * Accepts any button component that supports CardActionButton props.
  */
 export function BookQuickActions({
   ButtonComponent = CardActionButton,

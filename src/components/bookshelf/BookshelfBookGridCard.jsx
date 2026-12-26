@@ -12,6 +12,7 @@ import { CardLoadingOverlay, CardActionButton } from '../book/CardActionButton';
 import BookCoverImg from '../book/BookCoverImg';
 import { CoverProgress, formatChapterLabel } from '../book/ReadingProgress';
 import BookRefreshError from '../book/BookRefreshError';
+import { selectableCard, SelectionMark } from './styles';
 import { BookQuickActions } from '../book/BookQuickActions';
 import {
   CardActionBarScroll,
@@ -63,10 +64,7 @@ const Card = styled.div`
   opacity: ${(p) => (p.$disabled ? 0.7 : 1)};
   pointer-events: ${(p) => (p.$disabled ? 'none' : 'auto')};
 
-  ${(p) => p.$selected && `
-    border-color: var(--accent-color);
-    box-shadow: 0 0 0 1px var(--accent-color);
-  `}
+  ${selectableCard}
 
   ${(p) => p.$isDragging && `
     outline: 1px dashed var(--accent-color);
@@ -173,27 +171,12 @@ const Author = styled.div`
   opacity: ${(p) => (p.$empty ? 0 : 1)};
 `;
 
-const SelectionBadge = styled.div`
+const CoverSelectionMark = styled(SelectionMark)`
   position: absolute;
   top: 8px;
-  right: 8px;
-  z-index: 11;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1.5px solid ${(p) => (p.$selected ? 'var(--accent-color)' : 'rgba(255, 255, 255, 0.9)')};
-  background: ${(p) => (p.$selected ? 'var(--accent-color)' : 'rgba(20, 18, 16, 0.35)')};
-  color: var(--text-on-accent);
-  pointer-events: none;
-
-  svg {
-    width: 12px;
-    height: 12px;
-    opacity: ${(p) => (p.$selected ? 1 : 0)};
-  }
+  left: 8px;
+  /* Sets the mark apart from cover art of any colour. */
+  box-shadow: 0 0 0 2px var(--background-color2);
 `;
 
 const GridCardActionButton = styled(CardActionButton).attrs({ $compact: true })``;
@@ -244,7 +227,8 @@ function BookshelfBookGridCard({
     bookInfo,
     isLoading,
     isRefreshing,
-    handleCardClick,
+    bookName,
+    cardProps,
     showItemActions,
     actionProps,
   } = useBookshelfBookCard({
@@ -253,7 +237,9 @@ function BookshelfBookGridCard({
     bulkRefreshing,
     reorderMode,
     selectionMode,
+    isSelected,
     onToggleSelect,
+    conversionMode,
     canClick,
     onClick,
     showActions,
@@ -270,7 +256,7 @@ function BookshelfBookGridCard({
   // useBookLoader returns the normalized wrapper: display fields sit under book_info,
   // while chapter_count is on the wrapper itself.
   const bookInfoData = bookInfo?.book_info || bookInfo || {};
-  const { book_name, thumb_url, fallback_thumb_url } = resolveBookDisplay(bookInfoData, variant, bookId);
+  const { thumb_url, fallback_thumb_url } = resolveBookDisplay(bookInfoData, variant, bookId);
   const {
     author,
     word_number,
@@ -279,7 +265,6 @@ function BookshelfBookGridCard({
     category,
   } = bookInfoData;
 
-  const convertedName = useConvertedText(book_name, conversionMode);
   const convertedAuthor = useConvertedText(author, conversionMode);
   const convertedWordCount = useConvertedText(word_number, conversionMode);
   const convertedCategory = useConvertedText(category, conversionMode);
@@ -323,7 +308,7 @@ function BookshelfBookGridCard({
 
   return (
     <Card
-      onClick={handleCardClick}
+      {...cardProps}
       $disabled={isRefreshing}
       $isDragging={isDragging}
       $still={reorderMode || isDragging}
@@ -352,14 +337,14 @@ function BookshelfBookGridCard({
         {coverOverlayBottom}
         <CoverProgress progress={progress} />
         {selectionMode && (
-          <SelectionBadge $selected={isSelected} aria-hidden>
+          <CoverSelectionMark $selected={isSelected} aria-hidden>
             <Check />
-          </SelectionBadge>
+          </CoverSelectionMark>
         )}
       </CoverWrapper>
 
       <Info>
-        <Title>{convertedName || bookId}</Title>
+        <Title>{bookName || bookId}</Title>
         <AuthorRow>
           <Author $empty={!convertedAuthor}>{convertedAuthor || '\u00A0'}</Author>
           {chapterLabel && <ChapterLabel>{chapterLabel}</ChapterLabel>}

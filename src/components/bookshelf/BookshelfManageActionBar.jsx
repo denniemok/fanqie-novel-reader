@@ -1,6 +1,4 @@
 import {
-  SquareCheckBig,
-  SquareX,
   FolderInput,
   FolderMinus,
   Trash2,
@@ -8,28 +6,19 @@ import {
   FileText,
   RefreshCw,
   Loader2,
-  X,
 } from 'lucide-react';
+import { useToast } from '../../contexts/ToastContext';
 import { CardSpinningIcon } from '../book/CardActionButton';
-import { getDeleteLocalDataLabel, getRemoveFromCollectionLabel } from '../book/BookQuickActions';
 import { ALL_TAB } from './constants';
-import {
-  BookshelfManageActionBar as BookshelfManageActionBarRoot,
-  BookshelfManageSelectionRow,
-  BookshelfManageActionCount,
-  BookshelfManageSelectionButtons,
-  BookshelfManageSelectionButton,
-  BookshelfManageActionButtons,
-  BookshelfManageBarButton,
-} from './styles';
+import { ManageBar, ManageBarActions, ManageBarButton } from './styles';
 
+/**
+ * Bulk actions for the selected books, fixed to the bottom in manage mode.
+ * Unavailable actions stay tappable (aria-disabled) so a tap can say why.
+ */
 function BookshelfManageActionBar({
   activeTab,
   selectedCount,
-  allBooksSelected,
-  selectableBookIds,
-  onSelectAll,
-  onDeselectAll,
   onBulkAddToCollection,
   onGoToDownload,
   onGoToExport,
@@ -37,116 +26,62 @@ function BookshelfManageActionBar({
   onBulkDelete,
   onBulkDeleteLocalData,
   isRefreshing,
-  onExitManageMode,
 }) {
+  const { notifyInfo } = useToast();
   const isAllTab = activeTab === ALL_TAB;
-  const bulkDeleteLabel = isAllTab ? '刪除所選書籍' : getRemoveFromCollectionLabel();
-  const bulkDeleteLocalDataLabel = getDeleteLocalDataLabel();
+
+  const actions = [
+    { label: '收藏', icon: <FolderInput />, onClick: onBulkAddToCollection },
+    { label: '下載', icon: <Download />, onClick: onGoToDownload, singleOnly: true },
+    { label: '匯出', icon: <FileText />, onClick: onGoToExport, singleOnly: true },
+    {
+      label: '重新整理',
+      icon: isRefreshing ? <CardSpinningIcon><Loader2 /></CardSpinningIcon> : <RefreshCw />,
+      onClick: onBulkRefresh,
+      busy: isRefreshing,
+    },
+    !isAllTab && { label: '移出', icon: <FolderMinus />, onClick: onBulkDelete },
+    {
+      label: '刪除',
+      icon: <Trash2 />,
+      onClick: isAllTab ? onBulkDelete : onBulkDeleteLocalData,
+      danger: true,
+    },
+  ].filter(Boolean);
+
+  const getUnavailableReason = ({ label, singleOnly }) => {
+    if (selectedCount === 0) return '請先選擇書籍';
+    if (singleOnly && selectedCount > 1) return `${label}一次只能選一本`;
+    return null;
+  };
 
   return (
-    <BookshelfManageActionBarRoot>
-      <BookshelfManageSelectionRow>
-        <BookshelfManageActionCount>{selectedCount} 已選</BookshelfManageActionCount>
-        <BookshelfManageSelectionButtons>
-          <BookshelfManageSelectionButton
-            type="button"
-            disabled={allBooksSelected || selectableBookIds.length === 0}
-            onClick={onSelectAll}
-            title="全選"
-            aria-label="全選"
-          >
-            <SquareCheckBig />
-          </BookshelfManageSelectionButton>
-          <BookshelfManageSelectionButton
-            type="button"
-            disabled={selectedCount === 0}
-            onClick={onDeselectAll}
-            title="取消全選"
-            aria-label="取消全選"
-          >
-            <SquareX />
-          </BookshelfManageSelectionButton>
-        </BookshelfManageSelectionButtons>
-      </BookshelfManageSelectionRow>
-      <BookshelfManageActionButtons>
-        <BookshelfManageBarButton
-          type="button"
-          $variant="collection"
-          disabled={selectedCount === 0}
-          onClick={onBulkAddToCollection}
-          title="加入收藏夾"
-          aria-label="加入收藏夾"
-        >
-          <FolderInput />
-        </BookshelfManageBarButton>
-        {selectedCount === 1 && (
-          <>
-            <BookshelfManageBarButton
+    <ManageBar role="group" aria-label="管理所選書籍">
+      <ManageBarActions>
+        {actions.map((action) => {
+          const { label, icon, onClick, busy = false, danger } = action;
+          const reason = getUnavailableReason(action);
+          const handleClick = () => {
+            if (busy) return;
+            if (reason) notifyInfo(reason);
+            else onClick();
+          };
+          return (
+            <ManageBarButton
+              key={label}
               type="button"
-              $variant="download"
-              onClick={onGoToDownload}
-              title="下載全部"
-              aria-label="下載全部"
+              $danger={danger}
+              aria-disabled={busy || Boolean(reason)}
+              aria-busy={busy}
+              onClick={handleClick}
             >
-              <Download />
-            </BookshelfManageBarButton>
-            <BookshelfManageBarButton
-              type="button"
-              $variant="export"
-              onClick={onGoToExport}
-              title="匯出書籍"
-              aria-label="匯出書籍"
-            >
-              <FileText />
-            </BookshelfManageBarButton>
-          </>
-        )}
-        <BookshelfManageBarButton
-          type="button"
-          $variant="refresh"
-          disabled={selectedCount === 0 || isRefreshing}
-          onClick={onBulkRefresh}
-          title="重新整理"
-          aria-label="重新整理"
-        >
-          {isRefreshing ? (
-            <CardSpinningIcon><Loader2 size={18} /></CardSpinningIcon>
-          ) : (
-            <RefreshCw />
-          )}
-        </BookshelfManageBarButton>
-        {!isAllTab && onBulkDeleteLocalData && (
-          <BookshelfManageBarButton
-            type="button"
-            $variant="delete"
-            disabled={selectedCount === 0}
-            onClick={onBulkDeleteLocalData}
-            title={bulkDeleteLocalDataLabel}
-            aria-label={bulkDeleteLocalDataLabel}
-          >
-            <Trash2 />
-          </BookshelfManageBarButton>
-        )}
-        <BookshelfManageBarButton
-          type="button"
-          $variant={isAllTab ? 'delete' : 'collection'}
-          disabled={selectedCount === 0}
-          onClick={onBulkDelete}
-          title={bulkDeleteLabel}
-          aria-label={bulkDeleteLabel}
-        >
-          {isAllTab ? <Trash2 /> : <FolderMinus />}
-        </BookshelfManageBarButton>
-        <BookshelfManageBarButton
-          type="button"
-          onClick={onExitManageMode}
-          title="退出管理"
-          aria-label="退出管理"
-        >
-          <X strokeWidth={2.25} />
-        </BookshelfManageBarButton>
-      </BookshelfManageActionButtons>
-    </BookshelfManageActionBarRoot>
+              {icon}
+              {label}
+            </ManageBarButton>
+          );
+        })}
+      </ManageBarActions>
+    </ManageBar>
   );
 }
 
